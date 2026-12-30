@@ -1,155 +1,130 @@
-# Shorts Video Factory — Permanent Agent Instructions
+# Shorts Video Factory — Permanent Studio Instructions
 
-This repository is a reusable, zero-cost vertical explainer video factory for YouTube Shorts and Instagram Reels powered by **HyperFrames** (v0.10+), **Three.js**, **FFmpeg**, **faster-whisper**, and local **Kokoro-82M** TTS (with automatic `edge-tts` fallback).
+This repository is a reusable, turnkey vertical video production studio (YouTube Shorts & Instagram Reels) powered by **HyperFrames** (v0.10+), **Three.js/WebGL**, **FFmpeg**, **faster-whisper**, and free local TTS (**Kokoro-82M** with automatic **`edge-tts`** fallback).
 
-HyperFrames core skills are checked into `.agents/skills/` (`hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use`, `reverse-any-video`, `style-sampling`). Load `/hyperframes` and `/hyperframes-cli` before building or rendering compositions.
+HyperFrames core skills are stored in `.agents/skills/` (`hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use`, `reverse-any-video`, `style-sampling`) and auto-discovered in every Remote Agents conversation. Load `/hyperframes` and `/hyperframes-cli` before authoring or rendering compositions.
 
 ---
 
 ## Automatic Execution Rule
 
-Whenever the user supplies a **topic, brief, or script** in this project, automatically execute the full `/hyperframes` video pipeline inside a new folder `videos/<slug>/` **without asking unnecessary setup questions**.
+Whenever the user supplies a **script or topic brief** in this project, automatically run the full pipeline inside `videos/<slug>/` without asking unnecessary setup questions, producing an upload-ready **9:16 MP4 + `.srt` file**.
 
-Only ask a question if the request is genuinely ambiguous on core factual scope or violates a constraint. Otherwise proceed straight from script → voiceover → alignment → composition → verification → final render.
+Only ask a question if the request is genuinely ambiguous on core factual scope or violates a hard constraint.
+
+---
+
+## Folder Convention (`videos/<slug>/`)
+
+Every new video project lives in `videos/<slug>/`:
+
+```text
+videos/<slug>/
+├── script.txt                    # Exact ground-truth narration text
+├── index.html                    # HyperFrames + Three.js root composition
+├── assets/
+│   ├── voiceover.wav             # Normalized -14 LUFS, 48 kHz stereo narration
+│   ├── transcript.json           # Spelling-locked word-level timestamps
+│   └── vendor/                   # Local Three.js ESM bundle (copied from template/)
+├── shared/                       # Copied from repo shared/ (safe_zones.css, captions.js, prng.js)
+├── src/ & styles/                # Scene modules, textures, clock, HUD CSS
+└── output/
+    ├── <slug>_final.mp4          # Final upload-ready 9:16 MP4 (+faststart)
+    └── <slug>_subtitles.srt      # Spelling-locked sidecar subtitles
+```
 
 ---
 
 ## Default Output Specifications
 
-- **Aspect Ratio & Resolution:** 9:16 vertical, `1080x1920`
-- **Frame Rate:** `30 fps`
+- **Resolution & Frame Rate:** `1080x1920` (9:16 vertical), `30 fps`
 - **Video Codec:** H.264 (`libx264`, `yuv420p`)
-- **Audio Codec & Loudness:** AAC, `48 kHz` stereo, normalized to `-14 LUFS` (TP `-1.0 dBTP`)
-- **MP4 Web Optimization:** `+faststart` (`moov` atom before `mdat`)
+- **Audio Codec & Loudness:** AAC, `48 kHz` stereo, `-14 LUFS` (TP `-1.0 dBTP`), free TTS only (never paid APIs)
+- **Web Streaming:** `+faststart` (`moov` atom before `mdat`)
 - **Duration:** Max `180s`; default **`90–120s`** unless the user specifies otherwise
+- **Visual Palette (Dark Sci-Fi HUD):** Background `#05070B`, cyan data `#38BDF8`, solar amber highlights `#F59E0B`, primary text `#F8FAFC`, muted text `#94A3B8`
+- **Fonts:** HyperFrames-bundled fonts (`Inter`, `JetBrains Mono`) so renders work offline with zero network font fetches.
 
 ---
 
-## Visual & Design Defaults
+## Mandatory Safe Zones & Captions
 
-- **Palette (Dark Sci-Fi HUD):**
-  - Background: `#05070B`
-  - Primary Data / Cyan Accent: `#38BDF8`
-  - Highlight / Solar Amber Accent: `#F59E0B`
-  - Primary Text: `#F8FAFC`
-  - Secondary / Muted Text: `#94A3B8`
-- **Typography:** Use HyperFrames-bundled fonts (`Inter`, `JetBrains Mono`) so renders work fully offline with zero `@font-face` network fetches.
-- **3D / WebGL:** Build hero visuals with Three.js using **offline-safe procedural offscreen Canvas textures** (`template/src/textures.js`). Never use external image URLs, CDNs, or CORS assets.
-- **Strict Determinism:**
-  - Drive all motion, camera trajectories, shaders, and HUD animations strictly from HyperFrames' seek time (`hf-seek` / `window.__hfThreeTime`) via `template/src/clock.js`.
-  - **Forbidden:** `requestAnimationFrame`, `THREE.Clock`, `Date.now()`, `performance.now()`, `setTimeout`/`setInterval` as animation clocks, and unseeded `Math.random()`. Always use `createSeededRandom(seed)` (mulberry32).
-  - Embed aligned transcript JSON directly inside `<script id="transcript-data" type="application/json">` in `index.html` so frame 0 renders synchronously with zero async race conditions.
-
----
-
-## Mandatory 9:16 Safe Zones
-
-Keep **all** visuals, hero framing, HUD badges, metric cards, and captions strictly clear of:
-- **Top:** `150px` (`y < 150px`)
-- **Bottom:** `420px` (`y > 1500px`)
-- **Right:** `140px` (`x > 940px`, Reels/Shorts action icons)
-- **Left:** `60px` (`x < 60px`)
-
-Effective safe canvas: `x = 60px..940px` (`880px` wide) × `y = 150px..1500px` (`1350px` tall).
-Use `template/src/safe-zones.js` (`data-show-safe-zones="true"` or `?safezones=1`) while inspecting layout; ensure it is `"false"` before the final render.
+- **Safe Margins (`shared/safe_zones.css`):** Keep all visuals, HUD text, numbers, and captions clear of:
+  - Top `>= 150px` (`y < 150px`)
+  - Bottom `>= 420px` (`y > 1500px`)
+  - Right `>= 140px` (`x > 940px`)
+  - Left `>= 60px` (`x < 60px`)
+  - Toggle `.debug-safe-zones` on `#root` (or `data-show-safe-zones="true"` / `?safezones=1`) during inspection; turn off before final render.
+- **Captions (`shared/captions.js`):** Animated word-by-word Shorts captions reading `transcript.json`:
+  - `2–4` words per chunk
+  - Active spoken word highlighted in solar amber `#F59E0B` with subtle pop scale inside a dark translucent pill
+  - Positioned in the lower-middle safe zone at **`y = 1280px–1440px`**
+  - Embed aligned `transcript.json` into `<script id="transcript-data" type="application/json">` for zero-latency frame-0 rendering.
 
 ---
 
-## Captions Standard
+## Strict HyperFrames Determinism
 
-- **On-Screen Captions:** Animated word-by-word Shorts captions using `template/src/captions.js`:
-  - **2–4 words per chunk**
-  - Active spoken word highlighted in **`#F59E0B`** with subtle pop scale (`1.0 → 1.14 → 1.10`)
-  - Strictly placed inside **`y = 1280px–1440px`** and `x = 60px..940px`
-- **Sidecar Subtitles:** Generate a spelling-verified `.srt` file aligned against the ground-truth script via `scripts/transcribe_align.py` (exact script spelling for technical terms and numbers, exact Whisper timestamps).
+- **Forbidden:** `requestAnimationFrame`, `Date.now()`, `performance.now()`, `THREE.Clock`, `setTimeout`/`setInterval` as animation clocks, unseeded `Math.random()`, infinite tweens (`repeat: -1`), and external texture URLs/CORS assets.
+- Drive all Three.js camera moves, lighting, rotations, shaders, and HUD animations strictly from HyperFrames' seek/timeline clock (`hf-seek` / `window.__hfThreeTime`) via `template/src/clock.js`.
+- Seed all procedural Three.js textures, starfields, and particle layouts with `shared/prng.js` (`createSeededRandom`).
+- Generate procedural offscreen Canvas textures offline before frame 0 (`template/src/textures.js`).
 
 ---
 
-## Standard Pipeline (`videos/<slug>/`)
+## Standard Pipeline Order
 
-1. **Scaffold Project:**
+1. **Write Script:** Save exact narration-only plain text to `videos/<slug>/script.txt`.
+2. **Generate TTS Audio:**
    ```bash
-   mkdir -p "videos/<slug>/assets" "videos/<slug>/data" "videos/<slug>/output"
-   cp -a template/. "videos/<slug>/"
+   .venv/bin/python scripts/generate_tts.py \
+     --script "videos/<slug>/script.txt" \
+     --out "videos/<slug>/assets/voiceover.wav"
    ```
-   Ensure `videos/<slug>/assets/vendor/three.module.js` and `three.core.js` exist (synced automatically by `bash scripts/env-setup.sh`).
-
-2. **Write Narration Script:**
-   Save narration-only plain text to `videos/<slug>/data/script.txt` (aim for ~135–155 words/minute: ~210–300 words for a 90–120s Short; crisp hook in first 2s, strong payoff at the end).
-
-3. **Generate Normalized Voiceover (`-14 LUFS`, 48 kHz stereo):**
-   ```bash
-   .venv/bin/python scripts/generate_audio.py \
-     "videos/<slug>/data/script.txt" \
-     -o "videos/<slug>/assets/voiceover.wav"
-   ```
-   Uses local Kokoro-82M (`models/kokoro/kokoro-v1.0.onnx`, default voice `am_michael`) with automatic fallback to `edge-tts` (`en-US-AndrewMultilingualNeural`). Trims dead edge silence while preserving natural internal pauses.
-
-4. **Transcribe & Align Captions (`transcript.json` + `.srt`):**
+   Uses local **Kokoro-82M** (`kokoro-onnx`) with automatic fallback to `edge-tts` (`en-US-AndrewMultilingualNeural` / `en-US-ChristopherNeural`), trims dead edge silence preserving natural pauses, and normalizes to `-14 LUFS`, `48 kHz` stereo.
+3. **Transcribe & Align:**
    ```bash
    .venv/bin/python scripts/transcribe_align.py \
-     "videos/<slug>/assets/voiceover.wav" \
-     --script "videos/<slug>/data/script.txt" \
-     --transcript "videos/<slug>/data/transcript.json" \
-     --srt "videos/<slug>/output/<slug>_subtitles.srt"
+     --audio "videos/<slug>/assets/voiceover.wav" \
+     --script "videos/<slug>/script.txt" \
+     --out-json "videos/<slug>/assets/transcript.json" \
+     --out-srt "videos/<slug>/output/<slug>_subtitles.srt"
    ```
-   Uses `faster-whisper` (`small.en`, `int8`, `word_timestamps=True`) aligned to the ground-truth script.
-
-5. **Author Composition:**
-   - Set `data-duration` in `videos/<slug>/index.html` to match the voiceover duration (add ~0.25s tail pad if needed).
+   Runs `faster-whisper` (`small.en`, CPU `int8`, `word_timestamps=True`) aligned against `script.txt` so technical terms, units, symbols, and numbers have zero spelling errors with exact Whisper timestamps.
+4. **Scaffold Composition:**
+   ```bash
+   mkdir -p "videos/<slug>/assets" "videos/<slug>/shared" "videos/<slug>/output"
+   cp -a template/. "videos/<slug>/"
+   cp -a shared/. "videos/<slug>/shared/"
+   ```
+   - Set `data-duration` in `videos/<slug>/index.html` to the exact `voiceover.wav` duration (optional `+0.25s` tail pad).
    - Wire `<audio id="voiceover" class="clip" src="assets/voiceover.wav" data-start="0" data-volume="1" data-track-index="2"></audio>`.
-   - Inject `videos/<slug>/data/transcript.json` into `<script id="transcript-data" type="application/json">`.
-   - Build bespoke topic-appropriate Three.js procedural scenes & HUD data visualizations synchronized to the narration beats.
-
-6. **Mandatory Verification Before Final Render:**
-   Run inside `videos/<slug>/` (or pass the directory path):
+   - Inject `videos/<slug>/assets/transcript.json` into `<script id="transcript-data" type="application/json">`.
+   - Build bespoke topic-appropriate Three.js procedural visuals and HUD metrics matching the narration verbatim.
+5. **Apply Deterministic Rules:** Confirm zero forbidden clocks/randomness/external URLs; ensure `data-show-safe-zones="false"` before rendering.
+6. **Mandatory Quality Gates (Before Final Render):**
    ```bash
    npx hyperframes lint "videos/<slug>"
    npx hyperframes validate "videos/<slug>"
    npx hyperframes snapshot "videos/<slug>" --frames 9
    ```
-   - Inspect every generated snapshot PNG (under `videos/<slug>/.hyperframes/artifacts/snapshots/`) to confirm:
-     - WebGL canvas renders cleanly (no black/blank frames, textures visible, smooth motion across frames)
-     - Nothing clips unsafe margins (`top 150px`, `bottom 420px`, `right 140px`, `left 60px`)
-     - Captions stay cleanly inside `y = 1280px–1440px` with readable contrast
-   - Note: in HyperFrames v0.10+, `validate` is an alias for `check`; if `validate` exits or warns, also run `npx hyperframes check "videos/<slug>" --json` and fix every error.
-
-7. **Render Final Video:**
+   *(In HyperFrames v0.10+, `validate` aliases `check`; run `npx hyperframes check "videos/<slug>" --json` if needed.)*
+   Inspect **all 9 snapshot PNGs** under `videos/<slug>/.hyperframes/artifacts/snapshots/` to verify:
+   - Three.js/WebGL rendered cleanly (no blank or black canvas, motion visible across frames)
+   - HUD numbers and labels match the narration verbatim
+   - Captions are readable inside `y = 1280px–1440px`
+   - Nothing clips unsafe margins (`top 150px`, `bottom 420px`, `right 140px`, `left 60px`)
+   Fix any defects and re-snapshot before rendering.
+7. **Render, Finalize & Report:**
    ```bash
-   npx hyperframes render "videos/<slug>" \
-     --quality high \
-     -o "videos/<slug>/output/<slug>_shorts_final.mp4"
+   npx hyperframes render "videos/<slug>" --quality high -o "videos/<slug>/output/<slug>_raw.mp4"
+   bash scripts/finalize_mp4.sh "videos/<slug>/output/<slug>_raw.mp4" "videos/<slug>/output/<slug>_final.mp4"
+   rm -f "videos/<slug>/output/<slug>_raw.mp4"
    ```
-   Verify H.264 `yuv420p`, `1080x1920`, `30 fps`, AAC `48 kHz`, `-14 LUFS`, and `+faststart`. If the rendered MP4 lacks `faststart` (moov at end) or differs from spec, remux with:
-   ```bash
-   ffmpeg -y -i in.mp4 -c:v libx264 -pix_fmt yuv420p -r 30 -c:a aac -ar 48000 -ac 2 -movflags +faststart out.mp4
-   ```
-   (Use `-c copy -movflags +faststart` if codecs/sample-rate/loudness already match.)
-
-8. **Final `ffprobe` + Loudness + Faststart Check:**
-   ```bash
-   ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,pix_fmt,width,height,r_frame_rate,sample_rate,channels -of json "videos/<slug>/output/<slug>_shorts_final.mp4"
-   ffmpeg -v trace -i "videos/<slug>/output/<slug>_shorts_final.mp4" -f null - 2>&1 | grep -m2 -E "type:'moov'|type:'mdat'"
-   ffmpeg -i "videos/<slug>/output/<slug>_shorts_final.mp4" -af ebur128=peak=true -f null - 2>&1 | tail -n 12
-   ```
+   Always report final `ffprobe` specs (exact duration, `1080x1920`, `30 fps`, codecs, sample rate), `+faststart` status (`moov` before `mdat`), measured loudness (`LUFS` / peak), and exact paths to `videos/<slug>/output/<slug>_final.mp4` and `videos/<slug>/output/<slug>_subtitles.srt`.
 
 ---
 
-## Required Deliverables & Final Report
+## Automatic Cloud Environment Boot
 
-Save final files at:
-- `videos/<slug>/output/<slug>_shorts_final.mp4`
-- `videos/<slug>/output/<slug>_subtitles.srt`
-
-Always report in the final response:
-- Exact duration (seconds)
-- Resolution & frame rate (`1080x1920`, `30 fps`)
-- Measured integrated loudness (`LUFS`) & true peak (`dBTP`)
-- Codec & `+faststart` status (`moov` before `mdat`)
-- Exact paths to the final `.mp4` and `.srt` files
-
----
-
-## Environment Setup
-
-New Antigravity sessions automatically run `.agents/environment.json` → `bash scripts/env-setup.sh`, which idempotently verifies/installs Node.js >= 22.19, `ffmpeg`/`ffprobe`, global `hyperframes` CLI + headless Chromium, `.venv` (`kokoro-onnx`, `soundfile`, `edge-tts`, `faster-whisper`), Kokoro v1.0 models (`models/kokoro/`), and `template/` Three.js vendor files (`template/assets/vendor/`).
+`.agents/environment.json` runs `bash scripts/bootstrap_env.sh` automatically on every new Remote Agents session (installing/verifying Node >= 22.19, `ffmpeg`/`ffprobe`, global `hyperframes` + headless browser, `.agents/skills/`, Python `.venv`, Kokoro v1.0 models with graceful `edge-tts` fallback, and root `three` npm dependency synced to `template/assets/vendor/`).

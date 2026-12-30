@@ -330,11 +330,10 @@ def transcribe_whisper(
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Transcribe and align voiceover to ground-truth script.")
-    p.add_argument("audio_path", type=Path, help="Path to normalized voiceover audio file.")
-    p.add_argument("--script", type=Path, default=None, help="Path to ground-truth script text file.")
-    p.add_argument("--out-dir", type=Path, default=None, help="Output directory (defaults to audio file parent).")
-    p.add_argument("--transcript", type=Path, default=None, help="Explicit path for transcript.json.")
-    p.add_argument("--srt", type=Path, default=None, help="Explicit path for subtitles.srt.")
+    p.add_argument("--audio", type=Path, required=True, help="Path to normalized voiceover audio file.")
+    p.add_argument("--script", type=Path, required=True, help="Path to ground-truth script text file.")
+    p.add_argument("--out-json", type=Path, required=True, help="Output path for word-level transcript.json.")
+    p.add_argument("--out-srt", type=Path, required=True, help="Output path for spelling-locked subtitles.srt.")
     p.add_argument("--model", default="small.en", help="faster-whisper model name (default: small.en).")
     p.add_argument("--device", default="cpu", help="Inference device (default: cpu).")
     p.add_argument("--compute-type", default="int8", help="Compute precision (default: int8).")
@@ -345,30 +344,26 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
-    if not args.audio_path.is_file():
-        log(f"Audio file not found: {args.audio_path}")
+    if not args.audio.is_file():
+        log(f"Audio file not found: {args.audio}")
+        return 1
+    if not args.script.is_file():
+        log(f"Script file not found: {args.script}")
         return 1
 
-    out_dir = (args.out_dir or args.audio_path.parent).resolve()
-    transcript_path = (args.transcript or (out_dir / "transcript.json")).resolve()
-    srt_path = (args.srt or (out_dir / "subtitles.srt")).resolve()
+    transcript_path = args.out_json.resolve()
+    srt_path = args.out_srt.resolve()
 
-    script_text = ""
-    script_tokens: List[str] = []
-    if args.script is not None:
-        if not args.script.is_file():
-            log(f"Script file not found: {args.script}")
-            return 1
-        script_text = args.script.read_text(encoding="utf-8").strip()
-        script_tokens = tokenize_script(script_text)
+    script_text = args.script.read_text(encoding="utf-8").strip()
+    script_tokens = tokenize_script(script_text)
 
     whisper_words, whisper_dur, raw_text = transcribe_whisper(
-        audio_path=args.audio_path,
+        audio_path=args.audio,
         model_name=args.model,
         device=args.device,
         compute_type=args.compute_type,
     )
-    ffprobe_dur = get_audio_duration(args.audio_path)
+    ffprobe_dur = get_audio_duration(args.audio)
     total_duration = max(whisper_dur, ffprobe_dur)
 
     aligned_words = align_script_to_whisper(script_tokens, whisper_words, total_duration)

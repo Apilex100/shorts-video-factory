@@ -7,12 +7,15 @@ __pycache__/
 template/assets/vendor/
 videos/*/assets/vendor/
 
-# Downloaded ML models & caches
+# Downloaded ML models & temporary caches
 models/
 .cache/
 .hyperframes/
+.tmp/
+*.part
+*.log
 
-# Rendered outputs & scratch media (keep template assets, scripts, and configs)
+# Rendered video binaries & scratch outputs
 *.mp4
 *.mov
 *.webm
@@ -20,9 +23,6 @@ models/
 videos/*/output/*.mp4
 videos/*/work/
 videos/*/snapshots/
-.tmp/
 
-# OS & editor files
+# OS files
 .DS_Store
-*.log
-*.part

@@ -31,8 +31,10 @@ export function initSafeZoneGuide(rootEl) {
   const attrEnabled = root.getAttribute("data-show-safe-zones") === "true";
   if (queryEnabled || attrEnabled) {
     guide.classList.add("visible");
+    root.classList.add("debug-safe-zones");
   } else {
     guide.classList.remove("visible");
+    root.classList.remove("debug-safe-zones");
   }
 
   return guide;

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
   <title>Shorts Video Factory — Base HUD Template</title>
+  <link rel="stylesheet" href="shared/safe_zones.css" />
   <link rel="stylesheet" href="styles/hud.css" />
   <script type="importmap">
     {
@@ -29,7 +30,7 @@
     <canvas id="gl-canvas" width="1080" height="1920"></canvas>
     <div id="hud-grid-overlay"></div>
 
-    <div id="hud-layer">
+    <div id="hud-layer" class="svf-safe-canvas">
       <div class="hud-header">
         <div class="hud-badge">
           <span class="hud-badge-dot"></span>
@@ -57,14 +58,14 @@
       </div>
     </div>
 
-    <div id="captions-layer" aria-live="polite"></div>
+    <div id="captions-layer" class="svf-caption-zone" aria-live="polite"></div>
 
     <!-- Wire voiceover in generated videos:
     <audio id="voiceover" class="clip" src="assets/voiceover.wav" data-start="0" data-volume="1" data-track-index="2"></audio>
     -->
   </div>
 
-  <!-- Replace with aligned data/transcript.json contents for zero-latency deterministic loading -->
+  <!-- Replace with aligned assets/transcript.json contents for zero-latency deterministic loading -->
   <script id="transcript-data" type="application/json">
     {
       "duration": 6.0,
@@ -91,7 +92,7 @@
     import { createFrameClock, easeOutCubic, clamp01 } from "./src/clock.js";
     import { initSafeZoneGuide } from "./src/safe-zones.js";
     import { createHudScene } from "./src/scene.js";
-    import { createCaptionOverlay, loadEmbeddedTranscript } from "./src/captions.js";
+    import { createCaptionOverlay, loadEmbeddedTranscript } from "./shared/captions.js";
 
     const root = document.getElementById("root");
     const canvas = document.getElementById("gl-canvas");
@@ -136,7 +137,7 @@
       },
     });
 
-    // Draw initial frame synchronously so frame 0 is never blank.
+    // Draw frame 0 synchronously so initial capture is never blank.
     clock.seek(typeof window.__hfThreeTime === "number" ? window.__hfThreeTime : 0);
   </script>
 </body>

@@ -1,12 +1,25 @@
 /**
- * Reusable animated word-by-word Shorts caption overlay driven by transcript.json.
- * Groups 2-4 words per chunk, highlights the active spoken word in #F59E0B with
- * a subtle pop scale, and renders inside y=1280px..1440px (safe margins).
+ * Reusable deterministic HyperFrames animated word-by-word Shorts captions.
+ * Reads transcript.json (embedded or preloaded), groups 2–4 words per chunk,
+ * highlights the active spoken word in solar amber (#F59E0B) with a subtle pop
+ * scale inside a dark translucent pill, positioned at y = 1280px–1440px.
  */
-import { clamp01, easeOutCubic } from "./clock.js";
+
+function clamp01(value) {
+  if (value <= 0) return 0;
+  if (value >= 1) return 1;
+  return value;
+}
+
+function easeOutCubic(t) {
+  const u = clamp01(t);
+  return 1 - Math.pow(1 - u, 3);
+}
 
 function normalizeWords(transcript) {
-  const raw = Array.isArray(transcript) ? transcript : (transcript && Array.isArray(transcript.words) ? transcript.words : []);
+  const raw = Array.isArray(transcript)
+    ? transcript
+    : (transcript && Array.isArray(transcript.words) ? transcript.words : []);
   return raw
     .map((w, idx) => {
       const label = String(w.word ?? w.text ?? "").trim();
@@ -56,7 +69,9 @@ function buildChunks(words, { minWords = 2, maxWords = 4, maxChars = 28, pauseBr
 }
 
 export function loadEmbeddedTranscript(elementId = "transcript-data") {
-  if (window.__TRANSCRIPT__) return window.__TRANSCRIPT__;
+  if (typeof window !== "undefined" && window.__TRANSCRIPT__) {
+    return window.__TRANSCRIPT__;
+  }
   const el = document.getElementById(elementId);
   if (!el) return { words: [] };
   try {
@@ -66,9 +81,21 @@ export function loadEmbeddedTranscript(elementId = "transcript-data") {
   }
 }
 
+export async function loadTranscript(src = "assets/transcript.json", embeddedId = "transcript-data") {
+  const embedded = loadEmbeddedTranscript(embeddedId);
+  if (embedded && Array.isArray(embedded.words) && embedded.words.length > 0) {
+    return embedded;
+  }
+  const resp = await fetch(src);
+  if (!resp.ok) {
+    throw new Error(`Failed to load transcript from ${src}: HTTP ${resp.status}`);
+  }
+  return resp.json();
+}
+
 export function createCaptionOverlay(container, transcript, options = {}) {
   const host = container || document.getElementById("captions-layer");
-  if (!host) return { update() {} };
+  if (!host) return { update() {}, chunks: [], words: [] };
 
   const words = normalizeWords(transcript);
   const chunks = buildChunks(words, {
@@ -78,7 +105,7 @@ export function createCaptionOverlay(container, transcript, options = {}) {
     pauseBreak: options.pauseBreak ?? 0.45,
   });
 
-  // Pre-build DOM nodes once so per-frame updates never thrash layout.
+  // Pre-build DOM nodes once so seeking any frame never thrashes layout.
   host.innerHTML = "";
   const chunkEls = chunks.map((chunk) => {
     const wrap = document.createElement("div");

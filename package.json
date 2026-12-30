@@ -1,0 +1,9 @@
+{
+  "name": "shorts-video-factory",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reusable turnkey 9:16 vertical video production studio powered by HyperFrames, Three.js, FFmpeg, faster-whisper, and free local TTS.",
+  "dependencies": {
+    "three": "^0.188.0"
+  }
+}
