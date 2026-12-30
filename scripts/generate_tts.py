@@ -77,6 +77,21 @@ def split_into_chunks(text: str, max_chars: int = 320) -> List[Tuple[str, float]
     return chunks
 
 
+def resolve_kokoro_model(models_dir: Path) -> Path | None:
+    """Auto-detect full, fp16, or int8 Kokoro ONNX model files in models_dir."""
+    candidates = (
+        "kokoro-v1.0.onnx",
+        "kokoro-v1.0.fp16.onnx",
+        "kokoro-v1.0.int8.onnx",
+    )
+    for name in candidates:
+        path = models_dir / name
+        if path.is_file() and path.stat().st_size > 0:
+            return path
+    extras = sorted(p for p in models_dir.glob("*.onnx") if p.is_file() and p.stat().st_size > 0)
+    return extras[0] if extras else None
+
+
 def synth_kokoro(
     text: str,
     raw_wav: Path,
@@ -86,14 +101,15 @@ def synth_kokoro(
     lang: str,
 ) -> Tuple[str, str]:
     """Synthesize speech using local kokoro-onnx model files."""
-    model_path = models_dir / "kokoro-v1.0.onnx"
+    model_path = resolve_kokoro_model(models_dir)
     voices_path = models_dir / "voices-v1.0.bin"
-    if not model_path.is_file() or not voices_path.is_file():
+    if model_path is None or not voices_path.is_file():
         raise FileNotFoundError(
             f"Kokoro models missing in {models_dir} "
-            f"(expected kokoro-v1.0.onnx and voices-v1.0.bin)"
+            f"(expected kokoro-v1.0[.fp16|.int8].onnx and voices-v1.0.bin)"
         )
 
+    log(f"Using Kokoro model: {model_path.name}")
     import numpy as np
     import soundfile as sf
     from kokoro_onnx import Kokoro
@@ -348,7 +364,8 @@ def main() -> int:
         if raw_audio is None:
             raw_mp3 = tmp / "raw_edge.mp3"
             rate_pct = int(round((args.speed - 1.0) * 100))
-            edge_voices = (args.edge_voice,) + tuple(v for v in DEFAULT_EDGE_VOICES if v != args.edge_voice)
+            primary_edge = args.voice if args.voice.endswith("Neural") else args.edge_voice
+            edge_voices = (primary_edge,) + tuple(v for v in DEFAULT_EDGE_VOICES if v != primary_edge)
             engine_used, voice_used = synth_edge_tts(
                 text=text,
                 raw_mp3=raw_mp3,

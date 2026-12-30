@@ -2,7 +2,7 @@
 
 This repository is a reusable, turnkey vertical video production studio (YouTube Shorts & Instagram Reels) powered by **HyperFrames** (v0.10+), **Three.js/WebGL**, **FFmpeg**, **faster-whisper**, and free local TTS (**Kokoro-82M** with automatic **`edge-tts`** fallback).
 
-HyperFrames core skills are stored in `.agents/skills/` (`hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use`, `reverse-any-video`, `style-sampling`) and auto-discovered in every Remote Agents conversation. Load `/hyperframes` and `/hyperframes-cli` before authoring or rendering compositions.
+HyperFrames core skills are stored in `.agents/skills/` (`hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use`, `reverse-any-video`, `style-sampling`) and auto-discovered in every Remote Agents conversation. Load `/hyperframes` and `/hyperframes-cli` before authoring or rendering compositions. See `STACK_CONTRACT.md` for the concise supported/unsupported capability mirror.
 
 ---
 
@@ -11,6 +11,8 @@ HyperFrames core skills are stored in `.agents/skills/` (`hyperframes`, `hyperfr
 Whenever the user supplies a **script or topic brief** in this project, automatically run the full pipeline inside `videos/<slug>/` without asking unnecessary setup questions, producing an upload-ready **9:16 MP4 + `.srt` file**.
 
 Only ask a question if the request is genuinely ambiguous on core factual scope or violates a hard constraint.
+
+**Dependency Policy:** Do **not** run ad-hoc `npm install` of heavy unrelated packages. Treat any missing runtime dependency as an update to `scripts/bootstrap_env.sh`.
 
 ---
 
@@ -66,7 +68,7 @@ videos/<slug>/
 ## Strict HyperFrames Determinism
 
 - **Forbidden:** `requestAnimationFrame`, `Date.now()`, `performance.now()`, `THREE.Clock`, `setTimeout`/`setInterval` as animation clocks, unseeded `Math.random()`, infinite tweens (`repeat: -1`), and external texture URLs/CORS assets.
-- Drive all Three.js camera moves, lighting, rotations, shaders, and HUD animations strictly from HyperFrames' seek/timeline clock (`hf-seek` / `window.__hfThreeTime`) via `template/src/clock.js`.
+- Drive all Three.js camera moves, lighting, rotations, shaders, HUD counters, and captions strictly from HyperFrames' deterministic seek/timeline clock (`hf-seek` / `window.__hfThreeTime`) via `template/src/clock.js`.
 - Seed all procedural Three.js textures, starfields, and particle layouts with `shared/prng.js` (`createSeededRandom`).
 - Generate procedural offscreen Canvas textures offline before frame 0 (`template/src/textures.js`).
 
@@ -74,23 +76,24 @@ videos/<slug>/
 
 ## Standard Pipeline Order
 
-1. **Write Script:** Save exact narration-only plain text to `videos/<slug>/script.txt`.
+1. **Write Script:** Save the provided `SCRIPT` verbatim to `videos/<slug>/script.txt` (do **not** alter wording).
 2. **Generate TTS Audio:**
    ```bash
    .venv/bin/python scripts/generate_tts.py \
      --script "videos/<slug>/script.txt" \
      --out "videos/<slug>/assets/voiceover.wav"
    ```
-   Uses local **Kokoro-82M** (`kokoro-onnx`) with automatic fallback to `edge-tts` (`en-US-AndrewMultilingualNeural` / `en-US-ChristopherNeural`), trims dead edge silence preserving natural pauses, and normalizes to `-14 LUFS`, `48 kHz` stereo.
+   Uses local **Kokoro-82M** (`kokoro-onnx`, auto-detecting full/fp16/int8 `.onnx` in `models/kokoro/`) with automatic fallback to `edge-tts` (`en-US-AndrewMultilingualNeural` / `en-US-ChristopherNeural`), trims dead edge silence preserving natural pauses, and normalizes to `-14 LUFS`, `48 kHz` stereo.
 3. **Transcribe & Align:**
    ```bash
    .venv/bin/python scripts/transcribe_align.py \
      --audio "videos/<slug>/assets/voiceover.wav" \
      --script "videos/<slug>/script.txt" \
+     --terms "<SPELLING_LOCK_TERMS>" \
      --out-json "videos/<slug>/assets/transcript.json" \
      --out-srt "videos/<slug>/output/<slug>_subtitles.srt"
    ```
-   Runs `faster-whisper` (`small.en`, CPU `int8`, `word_timestamps=True`) aligned against `script.txt` so technical terms, units, symbols, and numbers have zero spelling errors with exact Whisper timestamps.
+   Runs `faster-whisper` (`small.en`, CPU `int8`, `word_timestamps=True`; pass `--model tiny.en` or `medium.en` if needed) aligned against `script.txt` and `--terms` so technical terms, numbers, ratios, and units have zero spelling errors with exact Whisper timestamps.
 4. **Scaffold Composition:**
    ```bash
    mkdir -p "videos/<slug>/assets" "videos/<slug>/shared" "videos/<slug>/output"
@@ -100,26 +103,28 @@ videos/<slug>/
    - Set `data-duration` in `videos/<slug>/index.html` to the exact `voiceover.wav` duration (optional `+0.25s` tail pad).
    - Wire `<audio id="voiceover" class="clip" src="assets/voiceover.wav" data-start="0" data-volume="1" data-track-index="2"></audio>`.
    - Inject `videos/<slug>/assets/transcript.json` into `<script id="transcript-data" type="application/json">`.
-   - Build bespoke topic-appropriate Three.js procedural visuals and HUD metrics matching the narration verbatim.
+   - Build bespoke topic-appropriate Three.js procedural visuals and HUD metrics matching `SCRIPT` / `HUD_DATA` verbatim.
 5. **Apply Deterministic Rules:** Confirm zero forbidden clocks/randomness/external URLs; ensure `data-show-safe-zones="false"` before rendering.
-6. **Mandatory Quality Gates (Before Final Render):**
+6. **Verification Gate Before Render:**
    ```bash
    npx hyperframes lint "videos/<slug>"
-   npx hyperframes validate "videos/<slug>"
+   npx hyperframes check "videos/<slug>" --json
    npx hyperframes snapshot "videos/<slug>" --frames 9
    ```
-   *(In HyperFrames v0.10+, `validate` aliases `check`; run `npx hyperframes check "videos/<slug>" --json` if needed.)*
-   Inspect **all 9 snapshot PNGs** under `videos/<slug>/.hyperframes/artifacts/snapshots/` to verify:
+   *(You may also pass `--at <t1,t2,...>` to inspect specific major beats. Fix every error from `check --json` and confirm `samples > 0`.)*
+   Inspect **all generated snapshot PNGs** under `videos/<slug>/.hyperframes/artifacts/snapshots/` to verify:
    - Three.js/WebGL rendered cleanly (no blank or black canvas, motion visible across frames)
-   - HUD numbers and labels match the narration verbatim
+   - HUD numbers and labels match `SCRIPT` / `HUD_DATA` verbatim
    - Captions are readable inside `y = 1280px–1440px`
    - Nothing clips unsafe margins (`top 150px`, `bottom 420px`, `right 140px`, `left 60px`)
    Fix any defects and re-snapshot before rendering.
 7. **Render, Finalize & Report:**
+   Iterate with `--quality draft` while tuning timing/visuals, then render the final master:
    ```bash
-   npx hyperframes render "videos/<slug>" --quality high -o "videos/<slug>/output/<slug>_raw.mp4"
+   npx hyperframes render "videos/<slug>" --quality draft -o "videos/<slug>/output/<slug>_draft.mp4"   # optional iteration pass
+   npx hyperframes render "videos/<slug>" --quality high -o "videos/<slug>/output/<slug>_raw.mp4"      # or --quality delivery
    bash scripts/finalize_mp4.sh "videos/<slug>/output/<slug>_raw.mp4" "videos/<slug>/output/<slug>_final.mp4"
-   rm -f "videos/<slug>/output/<slug>_raw.mp4"
+   rm -f "videos/<slug>/output/<slug>_raw.mp4" "videos/<slug>/output/<slug>_draft.mp4"
    ```
    Always report final `ffprobe` specs (exact duration, `1080x1920`, `30 fps`, codecs, sample rate), `+faststart` status (`moov` before `mdat`), measured loudness (`LUFS` / peak), and exact paths to `videos/<slug>/output/<slug>_final.mp4` and `videos/<slug>/output/<slug>_subtitles.srt`.
 
@@ -127,4 +132,4 @@ videos/<slug>/
 
 ## Automatic Cloud Environment Boot
 
-`.agents/environment.json` runs `bash scripts/bootstrap_env.sh` automatically on every new Remote Agents session (installing/verifying Node >= 22.19, `ffmpeg`/`ffprobe`, global `hyperframes` + headless browser, `.agents/skills/`, Python `.venv`, Kokoro v1.0 models with graceful `edge-tts` fallback, and root `three` npm dependency synced to `template/assets/vendor/`).
+`.agents/environment.json` runs `bash scripts/bootstrap_env.sh` automatically on every new Remote Agents session (installing/verifying Node >= 22.19, `ffmpeg`/`ffprobe`, global `hyperframes` + headless browser, `.agents/skills/`, Python `.venv`, Kokoro v1.0 models with disk-space fp16/int8 fallback and graceful `edge-tts` fallback, and root `three` npm dependency synced to `template/assets/vendor/`).

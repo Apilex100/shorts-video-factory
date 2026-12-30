@@ -222,9 +222,56 @@ download_kokoro_file() {
   log "Downloaded ${name} (${got} bytes)"
 }
 
+KOKORO_MODEL_FP16_URL="https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.fp16.onnx"
+KOKORO_MODEL_INT8_URL="https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx"
+KOKORO_FP16_MIN_BYTES=140000000
+KOKORO_INT8_MIN_BYTES=70000000
+KOKORO_FULL_DISK_KB=$((3 * 1024 * 1024))
+
+get_free_disk_kb() {
+  local target="$1"
+  df -Pk "$target" | awk 'NR==2 {print $4}'
+}
+
+has_valid_kokoro_model() {
+  local dir="$1"
+  local f size min_bytes
+  for f in "kokoro-v1.0.onnx:${KOKORO_MODEL_MIN_BYTES}" \
+           "kokoro-v1.0.fp16.onnx:${KOKORO_FP16_MIN_BYTES}" \
+           "kokoro-v1.0.int8.onnx:${KOKORO_INT8_MIN_BYTES}"; do
+    local name="${f%%:*}"
+    min_bytes="${f##*:}"
+    if [ -f "${dir}/${name}" ]; then
+      size="$(wc -c < "${dir}/${name}" | tr -d ' ')"
+      if [ "$size" -ge "$min_bytes" ]; then
+        log "${name} already cached (${size} bytes)"
+        return 0
+      fi
+    fi
+  done
+  return 1
+}
+
 ensure_kokoro_models() {
   mkdir -p "$MODELS_DIR"
-  download_kokoro_file "$KOKORO_MODEL_URL" "${MODELS_DIR}/kokoro-v1.0.onnx" "$KOKORO_MODEL_MIN_BYTES" || true
+
+  if ! has_valid_kokoro_model "$MODELS_DIR"; then
+    local free_kb
+    free_kb="$(get_free_disk_kb "$MODELS_DIR")"
+    if [ -n "$free_kb" ] && [ "$free_kb" -ge "$KOKORO_FULL_DISK_KB" ]; then
+      log "Free disk >= 3 GB (${free_kb} KB); selecting kokoro-v1.0.onnx"
+      download_kokoro_file "$KOKORO_MODEL_URL" "${MODELS_DIR}/kokoro-v1.0.onnx" "$KOKORO_MODEL_MIN_BYTES" \
+        || download_kokoro_file "$KOKORO_MODEL_FP16_URL" "${MODELS_DIR}/kokoro-v1.0.fp16.onnx" "$KOKORO_FP16_MIN_BYTES" \
+        || download_kokoro_file "$KOKORO_MODEL_INT8_URL" "${MODELS_DIR}/kokoro-v1.0.int8.onnx" "$KOKORO_INT8_MIN_BYTES" \
+        || true
+    else
+      log "Free disk < 3 GB (${free_kb:-unknown} KB); trying quantized Kokoro model (fp16 -> int8)"
+      download_kokoro_file "$KOKORO_MODEL_FP16_URL" "${MODELS_DIR}/kokoro-v1.0.fp16.onnx" "$KOKORO_FP16_MIN_BYTES" \
+        || download_kokoro_file "$KOKORO_MODEL_INT8_URL" "${MODELS_DIR}/kokoro-v1.0.int8.onnx" "$KOKORO_INT8_MIN_BYTES" \
+        || true
+    fi
+  fi
+
   download_kokoro_file "$KOKORO_VOICES_URL" "${MODELS_DIR}/voices-v1.0.bin" "$KOKORO_VOICES_MIN_BYTES" || true
 }
 

@@ -286,24 +286,84 @@ def decode_audio_ffmpeg(audio_path: Path, sample_rate: int = 16000):
     return np.frombuffer(proc.stdout, dtype=np.float32).copy()
 
 
+def parse_terms(raw_terms: str) -> List[str]:
+    """Parse comma-separated spelling-lock terms preserving order and casing."""
+    seen = set()
+    terms: List[str] = []
+    for part in re.split(r",(?!(?:\d{3}(?:\D|$)))", raw_terms):
+        term = re.sub(r"\s+", " ", part.strip())
+        if not term:
+            continue
+        key = term.lower()
+        if key not in seen:
+            seen.add(key)
+            terms.append(term)
+    return terms
+
+
+def _replace_with_edge_punct(original: str, canonical: str) -> str:
+    """Keep leading/trailing punctuation around a token while enforcing canonical spelling."""
+    match = re.match(r"^([^A-Za-z0-9%$°µ+−-]*)(.*?)([^A-Za-z0-9%$°µ+−-]*)$", original)
+    if not match:
+        return canonical
+    lead, _core, trail = match.groups()
+    return f"{lead}{canonical}{trail}"
+
+
+def apply_spelling_lock(words: List[Dict], terms: List[str]) -> int:
+    """Enforce exact casing/spelling for single- and multi-word locked terms in aligned words."""
+    if not words or not terms:
+        return 0
+
+    # Sort longest multi-word phrases first so specific phrases win over shorter tokens.
+    parsed = []
+    for term in terms:
+        parts = term.split(" ")
+        norm_parts = [normalize_token(p) for p in parts]
+        if any(norm_parts):
+            parsed.append((len(parts), parts, norm_parts))
+    parsed.sort(key=lambda item: item[0], reverse=True)
+
+    word_norms = [normalize_token(w["word"]) for w in words]
+    updates = 0
+
+    for length, canon_parts, norm_parts in parsed:
+        if length > len(words):
+            continue
+        for i in range(len(words) - length + 1):
+            if word_norms[i : i + length] == norm_parts:
+                for offset in range(length):
+                    old_val = words[i + offset]["word"]
+                    new_val = _replace_with_edge_punct(old_val, canon_parts[offset])
+                    if new_val != old_val:
+                        words[i + offset]["word"] = new_val
+                        words[i + offset]["text"] = new_val
+                        updates += 1
+
+    return updates
+
+
 def transcribe_whisper(
     audio_path: Path,
     model_name: str,
     device: str,
     compute_type: str,
+    initial_prompt: Optional[str] = None,
 ) -> Tuple[List[Dict], float, str]:
     from faster_whisper import WhisperModel
 
     log(f"Loading faster-whisper model '{model_name}' ({device}, {compute_type})...")
     audio_np = decode_audio_ffmpeg(audio_path, sample_rate=16000)
     model = WhisperModel(model_name, device=device, compute_type=compute_type)
-    segments, info = model.transcribe(
-        audio_np,
-        word_timestamps=True,
-        vad_filter=False,
-        beam_size=5,
-        condition_on_previous_text=True,
-    )
+    transcribe_kwargs = {
+        "word_timestamps": True,
+        "vad_filter": False,
+        "beam_size": 5,
+        "condition_on_previous_text": True,
+    }
+    if initial_prompt:
+        transcribe_kwargs["initial_prompt"] = initial_prompt
+    segments, info = model.transcribe(audio_np, **transcribe_kwargs)
 
     words: List[Dict] = []
     raw_texts: List[str] = []
@@ -332,6 +392,11 @@ def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Transcribe and align voiceover to ground-truth script.")
     p.add_argument("--audio", type=Path, required=True, help="Path to normalized voiceover audio file.")
     p.add_argument("--script", type=Path, required=True, help="Path to ground-truth script text file.")
+    p.add_argument(
+        "--terms",
+        default="",
+        help="Optional comma-separated spelling-lock terms (e.g. 'Europa,LiDAR,1,000 km').",
+    )
     p.add_argument("--out-json", type=Path, required=True, help="Output path for word-level transcript.json.")
     p.add_argument("--out-srt", type=Path, required=True, help="Output path for spelling-locked subtitles.srt.")
     p.add_argument("--model", default="small.en", help="faster-whisper model name (default: small.en).")
@@ -356,17 +421,21 @@ def main() -> int:
 
     script_text = args.script.read_text(encoding="utf-8").strip()
     script_tokens = tokenize_script(script_text)
+    locked_terms = parse_terms(args.terms)
+    initial_prompt = ", ".join(locked_terms) if locked_terms else None
 
     whisper_words, whisper_dur, raw_text = transcribe_whisper(
         audio_path=args.audio,
         model_name=args.model,
         device=args.device,
         compute_type=args.compute_type,
+        initial_prompt=initial_prompt,
     )
     ffprobe_dur = get_audio_duration(args.audio)
     total_duration = max(whisper_dur, ffprobe_dur)
 
     aligned_words = align_script_to_whisper(script_tokens, whisper_words, total_duration)
+    term_updates = apply_spelling_lock(aligned_words, locked_terms)
     cues = build_cues(
         aligned_words,
         max_words=args.max_words_per_cue,
@@ -378,6 +447,8 @@ def main() -> int:
         "model": args.model,
         "compute_type": args.compute_type,
         "aligned_to_script": bool(script_tokens),
+        "locked_terms": locked_terms,
+        "term_updates": term_updates,
         "text": " ".join(w["word"] for w in aligned_words) if aligned_words else raw_text,
         "whisper_raw_word_count": len(whisper_words),
         "word_count": len(aligned_words),
@@ -398,6 +469,8 @@ def main() -> int:
                 "word_count": payload["word_count"],
                 "cue_count": len(cues),
                 "aligned_to_script": payload["aligned_to_script"],
+                "locked_terms": locked_terms,
+                "term_updates": term_updates,
             },
             indent=2,
         )
