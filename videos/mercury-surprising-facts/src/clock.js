@@ -1,5 +1,5 @@
 /**
- * Deterministic frame-clock wrapper for HyperFrames compositions.
+ * Deterministic frame-clock and bouncy spring-easing helpers for HyperFrames compositions.
  * Strictly forbids requestAnimationFrame, Date.now(), THREE.Clock, and Math.random().
  */
 export { createSeededRandom } from "../shared/prng.js";
@@ -14,6 +14,11 @@ export function lerp(a, b, t) {
   return a + (b - a) * t;
 }
 
+export function smoothstep(edge0, edge1, x) {
+  const t = clamp01((x - edge0) / Math.max(edge1 - edge0, 1e-6));
+  return t * t * (3 - 2 * t);
+}
+
 export function easeOutCubic(t) {
   const u = clamp01(t);
   return 1 - Math.pow(1 - u, 3);
@@ -22,6 +27,38 @@ export function easeOutCubic(t) {
 export function easeInOutCubic(t) {
   const u = clamp01(t);
   return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+}
+
+export function easeOutBack(t, overshoot = 1.70158) {
+  const u = clamp01(t);
+  const c3 = overshoot + 1;
+  return 1 + c3 * Math.pow(u - 1, 3) + overshoot * Math.pow(u - 1, 2);
+}
+
+export function easeInOutBack(t, overshoot = 1.4) {
+  const u = clamp01(t);
+  const c2 = overshoot * 1.525;
+  if (u < 0.5) {
+    return (Math.pow(2 * u, 2) * ((c2 + 1) * 2 * u - c2)) / 2;
+  }
+  return (Math.pow(2 * u - 2, 2) * ((c2 + 1) * (u * 2 - 2) + c2) + 2) / 2;
+}
+
+/**
+ * Deterministic damped spring curve (0 -> 1 with playful bounce overshoot).
+ */
+export function springBounce(t, duration = 0.52, stiffness = 9.5, damping = 5.2) {
+  const u = clamp01(t / Math.max(duration, 0.001));
+  if (u <= 0) return 0;
+  if (u >= 1) return 1;
+  const decay = Math.exp(-damping * u);
+  return 1 - decay * Math.cos(stiffness * u);
+}
+
+export function popScale(time, triggerTime, duration = 0.42, minScale = 0.001) {
+  if (time < triggerTime) return minScale;
+  const p = clamp01((time - triggerTime) / Math.max(duration, 0.001));
+  return Math.max(minScale, easeOutBack(p, 1.9));
 }
 
 export function createFrameClock({ duration, fps = 30, onFrame }) {

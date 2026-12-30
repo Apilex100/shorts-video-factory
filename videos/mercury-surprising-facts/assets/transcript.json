@@ -1,5 +1,5 @@
 {
-  "duration": 97.209,
+  "duration": 78.284,
   "model": "small.en",
   "compute_type": "int8",
   "aligned_to_script": true,
@@ -18,7 +18,7 @@
     "SUNRISE"
   ],
   "term_updates": 5,
-  "text": "Mercury is a cosmic glitch that shouldn't even make sense. It sits right next to the Sun, yet it has real frozen ice on its surface. Just look at its insane temperature swing. Because it has almost no atmosphere to trap heat, its daytime side roasts at 430 degrees Celsius. Step into the night side, and it crashes to minus 180 degrees Celsius. That's a brutal 610-degree drop on the exact same planet. So how does a scorching world hold onto ice? Mercury's axis tilts just 0.03 degrees, so it stands almost straight up. Deep craters at its poles never see a single ray of sunlight. Inside those pitch-black shadows, NASA's MESSENGER spacecraft confirmed real frozen water ice. Think that's wild? Wait until you look up at the sky. Mercury's orbit is stretched into an oval, and it spins super slowly. When it whips closest to the Sun, its orbital speed briefly beats its spin. Stand in the right spot, and you'll watch a double sunrise. The Sun climbs up, stops dead in the sky, slides backward, and rises a second time. And if you slice Mercury open, it gets even stranger. Beneath the surface, it's basically a giant metal cannonball. Its iron core takes up 85 percent of the planet's radius. The rocky shell around it is just 400 kilometers thick. So, what's crazier—ice right next to the Sun, or a double sunrise? Comment ICE or SUNRISE!",
+  "text": "Mercury is a cosmic glitch that shouldn't even make sense. It sits right next to the Sun, yet it has real frozen ice on its surface. Just look at its insane temperature swing. Because it has almost no atmosphere to trap heat, its daytime side roasts at 430 degrees Celsius. Step into the night side, and it crashes to minus 180 degrees Celsius. That's a brutal 610-degree drop on the exact same planet. So how does a scorching world hold onto ice? Mercury's axis tilts just 0.03 degrees, so it stands almost straight up. Deep craters at its poles never see a single ray of sunlight. Inside those pitch-black shadows, NASA's MESSENGER spacecraft confirmed real frozen water ice. Think that's wild? Wait until you look up at the sky. Mercury's orbit is stretched into an oval, and it spins super slowly. When it whips closest to the Sun, its orbital speed briefly beats its spin. Stand in the right spot, and you'll watch a double sunrise. The Sun climbs up, stops dead in the sky, slides backward, and rises a second time. And if you slice Mercury open, it gets even stranger. Beneath the surface, it's basically a giant metal cannonball. Its iron core takes up 85 percent of the planet's radius. The rocky shell around it is just 400 kilometers thick. So, what's crazier\u2014ice right next to the Sun, or a double sunrise? Comment ICE or SUNRISE!",
   "whisper_raw_word_count": 242,
   "word_count": 238,
   "words": [
@@ -27,1911 +27,1911 @@
       "word": "Mercury",
       "text": "Mercury",
       "start": 0.0,
-      "end": 0.38,
-      "confidence": 0.8
+      "end": 0.32,
+      "confidence": 0.894
     },
     {
       "id": "w1",
       "word": "is",
       "text": "is",
-      "start": 0.38,
-      "end": 0.76,
-      "confidence": 0.991
+      "start": 0.32,
+      "end": 0.58,
+      "confidence": 0.994
     },
     {
       "id": "w2",
       "word": "a",
       "text": "a",
-      "start": 0.76,
-      "end": 1.02,
-      "confidence": 0.989
+      "start": 0.58,
+      "end": 0.8,
+      "confidence": 0.991
     },
     {
       "id": "w3",
       "word": "cosmic",
       "text": "cosmic",
-      "start": 1.02,
-      "end": 1.46,
-      "confidence": 0.978
+      "start": 0.8,
+      "end": 1.18,
+      "confidence": 0.995
     },
     {
       "id": "w4",
       "word": "glitch",
       "text": "glitch",
-      "start": 1.46,
-      "end": 1.84,
-      "confidence": 0.98
+      "start": 1.18,
+      "end": 1.52,
+      "confidence": 0.986
     },
     {
       "id": "w5",
       "word": "that",
       "text": "that",
-      "start": 1.84,
-      "end": 2.08,
-      "confidence": 0.988
+      "start": 1.52,
+      "end": 1.76,
+      "confidence": 0.994
     },
     {
       "id": "w6",
       "word": "shouldn't",
       "text": "shouldn't",
-      "start": 2.08,
-      "end": 2.34,
-      "confidence": 0.947
+      "start": 1.76,
+      "end": 1.96,
+      "confidence": 0.984
     },
     {
       "id": "w7",
       "word": "even",
       "text": "even",
-      "start": 2.34,
-      "end": 2.58,
-      "confidence": 0.974
+      "start": 1.96,
+      "end": 2.2,
+      "confidence": 0.946
     },
     {
       "id": "w8",
       "word": "make",
       "text": "make",
-      "start": 2.58,
-      "end": 2.84,
+      "start": 2.2,
+      "end": 2.42,
       "confidence": 0.995
     },
     {
       "id": "w9",
       "word": "sense.",
       "text": "sense.",
-      "start": 2.84,
-      "end": 3.32,
-      "confidence": 0.996
+      "start": 2.42,
+      "end": 2.86,
+      "confidence": 0.995
     },
     {
       "id": "w10",
       "word": "It",
       "text": "It",
-      "start": 3.86,
-      "end": 4.02,
-      "confidence": 0.985
+      "start": 3.26,
+      "end": 3.38,
+      "confidence": 0.988
     },
     {
       "id": "w11",
       "word": "sits",
       "text": "sits",
-      "start": 4.02,
-      "end": 4.24,
-      "confidence": 0.994
+      "start": 3.38,
+      "end": 3.56,
+      "confidence": 0.993
     },
     {
       "id": "w12",
       "word": "right",
       "text": "right",
-      "start": 4.24,
-      "end": 4.56,
-      "confidence": 0.995
+      "start": 3.56,
+      "end": 3.84,
+      "confidence": 0.992
     },
     {
       "id": "w13",
       "word": "next",
       "text": "next",
-      "start": 4.56,
-      "end": 4.8,
+      "start": 3.84,
+      "end": 4.1,
       "confidence": 0.999
     },
     {
       "id": "w14",
       "word": "to",
       "text": "to",
-      "start": 4.8,
-      "end": 5.02,
-      "confidence": 0.997
+      "start": 4.1,
+      "end": 4.28,
+      "confidence": 0.998
     },
     {
       "id": "w15",
       "word": "the",
       "text": "the",
-      "start": 5.02,
-      "end": 5.14,
+      "start": 4.28,
+      "end": 4.4,
       "confidence": 0.996
     },
     {
       "id": "w16",
       "word": "Sun,",
       "text": "Sun,",
-      "start": 5.14,
-      "end": 5.42,
-      "confidence": 0.645
+      "start": 4.4,
+      "end": 4.62,
+      "confidence": 0.22
     },
     {
       "id": "w17",
       "word": "yet",
       "text": "yet",
-      "start": 5.86,
-      "end": 6.06,
-      "confidence": 0.993
+      "start": 4.78,
+      "end": 4.86,
+      "confidence": 0.994
     },
     {
       "id": "w18",
       "word": "it",
       "text": "it",
-      "start": 6.06,
-      "end": 6.2,
-      "confidence": 0.969
+      "start": 4.86,
+      "end": 5.0,
+      "confidence": 0.974
     },
     {
       "id": "w19",
       "word": "has",
       "text": "has",
-      "start": 6.2,
-      "end": 6.38,
+      "start": 5.0,
+      "end": 5.16,
       "confidence": 0.996
     },
     {
       "id": "w20",
       "word": "real",
       "text": "real",
-      "start": 6.38,
-      "end": 6.86,
-      "confidence": 0.954
+      "start": 5.16,
+      "end": 5.5,
+      "confidence": 0.978
     },
     {
       "id": "w21",
       "word": "frozen",
       "text": "frozen",
-      "start": 6.86,
-      "end": 7.44,
-      "confidence": 0.932
+      "start": 5.5,
+      "end": 5.98,
+      "confidence": 0.906
     },
     {
       "id": "w22",
       "word": "ice",
       "text": "ice",
-      "start": 7.44,
-      "end": 7.82,
-      "confidence": 0.995
+      "start": 5.98,
+      "end": 6.28,
+      "confidence": 0.988
     },
     {
       "id": "w23",
       "word": "on",
       "text": "on",
-      "start": 7.82,
-      "end": 8.1,
-      "confidence": 0.997
+      "start": 6.28,
+      "end": 6.54,
+      "confidence": 0.993
     },
     {
       "id": "w24",
       "word": "its",
       "text": "its",
-      "start": 8.1,
-      "end": 8.28,
-      "confidence": 0.966
+      "start": 6.54,
+      "end": 6.7,
+      "confidence": 0.973
     },
     {
       "id": "w25",
       "word": "surface.",
       "text": "surface.",
-      "start": 8.28,
-      "end": 8.7,
-      "confidence": 0.999
+      "start": 6.7,
+      "end": 7.12,
+      "confidence": 0.998
     },
     {
       "id": "w26",
       "word": "Just",
       "text": "Just",
-      "start": 9.42,
-      "end": 9.68,
-      "confidence": 0.991
+      "start": 7.68,
+      "end": 7.94,
+      "confidence": 0.969
     },
     {
       "id": "w27",
       "word": "look",
       "text": "look",
-      "start": 9.68,
-      "end": 9.92,
-      "confidence": 0.997
+      "start": 7.94,
+      "end": 8.18,
+      "confidence": 0.996
     },
     {
       "id": "w28",
       "word": "at",
       "text": "at",
-      "start": 9.92,
-      "end": 10.12,
+      "start": 8.18,
+      "end": 8.36,
       "confidence": 0.997
     },
     {
       "id": "w29",
       "word": "its",
       "text": "its",
-      "start": 10.12,
-      "end": 10.28,
-      "confidence": 0.961
+      "start": 8.36,
+      "end": 8.5,
+      "confidence": 0.958
     },
     {
       "id": "w30",
       "word": "insane",
       "text": "insane",
-      "start": 10.28,
-      "end": 10.88,
-      "confidence": 0.996
+      "start": 8.5,
+      "end": 8.9,
+      "confidence": 0.998
     },
     {
       "id": "w31",
       "word": "temperature",
       "text": "temperature",
-      "start": 10.88,
-      "end": 11.44,
+      "start": 8.9,
+      "end": 9.4,
       "confidence": 0.996
     },
     {
       "id": "w32",
       "word": "swing.",
       "text": "swing.",
-      "start": 11.44,
-      "end": 11.92,
-      "confidence": 0.996
+      "start": 9.4,
+      "end": 9.8,
+      "confidence": 0.992
     },
     {
       "id": "w33",
       "word": "Because",
       "text": "Because",
-      "start": 12.52,
-      "end": 12.8,
-      "confidence": 0.993
+      "start": 10.14,
+      "end": 10.36,
+      "confidence": 0.961
     },
     {
       "id": "w34",
       "word": "it",
       "text": "it",
-      "start": 12.8,
-      "end": 12.92,
-      "confidence": 0.997
+      "start": 10.36,
+      "end": 10.46,
+      "confidence": 0.994
     },
     {
       "id": "w35",
       "word": "has",
       "text": "has",
-      "start": 12.92,
-      "end": 13.1,
-      "confidence": 0.99
+      "start": 10.46,
+      "end": 10.62,
+      "confidence": 0.991
     },
     {
       "id": "w36",
       "word": "almost",
       "text": "almost",
-      "start": 13.1,
-      "end": 13.48,
-      "confidence": 0.998
+      "start": 10.62,
+      "end": 10.88,
+      "confidence": 0.997
     },
     {
       "id": "w37",
       "word": "no",
       "text": "no",
-      "start": 13.48,
-      "end": 13.84,
+      "start": 10.88,
+      "end": 11.2,
       "confidence": 0.998
     },
     {
       "id": "w38",
       "word": "atmosphere",
       "text": "atmosphere",
-      "start": 13.84,
-      "end": 14.38,
+      "start": 11.2,
+      "end": 11.66,
       "confidence": 0.998
     },
     {
       "id": "w39",
       "word": "to",
       "text": "to",
-      "start": 14.38,
-      "end": 14.66,
-      "confidence": 0.999
+      "start": 11.66,
+      "end": 11.96,
+      "confidence": 0.996
     },
     {
       "id": "w40",
       "word": "trap",
       "text": "trap",
-      "start": 14.66,
-      "end": 14.96,
+      "start": 11.96,
+      "end": 12.22,
       "confidence": 0.999
     },
     {
       "id": "w41",
       "word": "heat,",
       "text": "heat,",
-      "start": 14.96,
-      "end": 15.28,
-      "confidence": 0.997
+      "start": 12.22,
+      "end": 12.48,
+      "confidence": 0.995
     },
     {
       "id": "w42",
       "word": "its",
       "text": "its",
-      "start": 15.64,
-      "end": 15.88,
-      "confidence": 0.932
+      "start": 12.72,
+      "end": 12.88,
+      "confidence": 0.913
     },
     {
       "id": "w43",
       "word": "daytime",
       "text": "daytime",
-      "start": 15.88,
-      "end": 16.32,
-      "confidence": 0.987
+      "start": 12.88,
+      "end": 13.26,
+      "confidence": 0.988
     },
     {
       "id": "w44",
       "word": "side",
       "text": "side",
-      "start": 16.32,
-      "end": 16.92,
-      "confidence": 0.989
+      "start": 13.26,
+      "end": 13.74,
+      "confidence": 0.966
     },
     {
       "id": "w45",
       "word": "roasts",
       "text": "roasts",
-      "start": 16.92,
-      "end": 17.34,
-      "confidence": 0.993
+      "start": 13.74,
+      "end": 14.1,
+      "confidence": 0.973
     },
     {
       "id": "w46",
       "word": "at",
       "text": "at",
-      "start": 17.34,
-      "end": 17.56,
-      "confidence": 0.994
+      "start": 14.1,
+      "end": 14.28,
+      "confidence": 0.993
     },
     {
       "id": "w47",
       "word": "430",
       "text": "430",
-      "start": 17.56,
-      "end": 18.5,
-      "confidence": 0.994
+      "start": 14.28,
+      "end": 15.0,
+      "confidence": 0.989
     },
     {
       "id": "w48",
       "word": "degrees",
       "text": "degrees",
-      "start": 18.5,
-      "end": 18.92,
-      "confidence": 0.714
+      "start": 15.0,
+      "end": 15.42,
+      "confidence": 0.795
     },
     {
       "id": "w49",
       "word": "Celsius.",
       "text": "Celsius.",
-      "start": 18.92,
-      "end": 19.56,
-      "confidence": 0.709
+      "start": 15.42,
+      "end": 15.94,
+      "confidence": 0.63
     },
     {
       "id": "w50",
       "word": "Step",
       "text": "Step",
-      "start": 19.98,
-      "end": 20.16,
-      "confidence": 0.989
+      "start": 16.74,
+      "end": 16.98,
+      "confidence": 0.946
     },
     {
       "id": "w51",
       "word": "into",
       "text": "into",
-      "start": 20.16,
-      "end": 20.34,
-      "confidence": 0.99
+      "start": 16.98,
+      "end": 17.14,
+      "confidence": 0.993
     },
     {
       "id": "w52",
       "word": "the",
       "text": "the",
-      "start": 20.34,
-      "end": 20.5,
-      "confidence": 0.997
+      "start": 17.14,
+      "end": 17.28,
+      "confidence": 0.993
     },
     {
       "id": "w53",
       "word": "night",
       "text": "night",
-      "start": 20.5,
-      "end": 20.66,
-      "confidence": 0.965
+      "start": 17.28,
+      "end": 17.42,
+      "confidence": 0.957
     },
     {
       "id": "w54",
       "word": "side,",
       "text": "side,",
-      "start": 20.66,
-      "end": 21.12,
-      "confidence": 0.803
+      "start": 17.42,
+      "end": 17.78,
+      "confidence": 0.826
     },
     {
       "id": "w55",
       "word": "and",
       "text": "and",
-      "start": 21.12,
-      "end": 21.58,
-      "confidence": 0.455
+      "start": 17.78,
+      "end": 17.96,
+      "confidence": 0.827
     },
     {
       "id": "w56",
       "word": "it",
       "text": "it",
-      "start": 21.58,
-      "end": 21.72,
-      "confidence": 0.995
+      "start": 17.96,
+      "end": 18.08,
+      "confidence": 0.994
     },
     {
       "id": "w57",
       "word": "crashes",
       "text": "crashes",
-      "start": 21.72,
-      "end": 22.02,
-      "confidence": 0.999
+      "start": 18.08,
+      "end": 18.36,
+      "confidence": 0.996
     },
     {
       "id": "w58",
       "word": "to",
       "text": "to",
-      "start": 22.02,
-      "end": 22.36,
+      "start": 18.36,
+      "end": 18.64,
       "confidence": 0.986
     },
     {
       "id": "w59",
       "word": "minus",
       "text": "minus",
-      "start": 22.36,
-      "end": 22.6,
-      "confidence": 0.601
+      "start": 18.64,
+      "end": 18.82,
+      "confidence": 0.318
     },
     {
       "id": "w60",
       "word": "180",
       "text": "180",
-      "start": 22.6,
-      "end": 23.56,
-      "confidence": 0.99
+      "start": 18.82,
+      "end": 19.5,
+      "confidence": 0.986
     },
     {
       "id": "w61",
       "word": "degrees",
       "text": "degrees",
-      "start": 23.56,
-      "end": 24.0,
-      "confidence": 0.968
+      "start": 19.5,
+      "end": 19.92,
+      "confidence": 0.964
     },
     {
       "id": "w62",
       "word": "Celsius.",
       "text": "Celsius.",
-      "start": 24.0,
-      "end": 24.6,
-      "confidence": 0.979
+      "start": 19.92,
+      "end": 20.4,
+      "confidence": 0.945
     },
     {
       "id": "w63",
       "word": "That's",
       "text": "That's",
-      "start": 25.14,
-      "end": 25.52,
-      "confidence": 0.982
+      "start": 20.78,
+      "end": 21.06,
+      "confidence": 0.981
     },
     {
       "id": "w64",
       "word": "a",
       "text": "a",
-      "start": 25.52,
-      "end": 25.64,
-      "confidence": 0.994
+      "start": 21.06,
+      "end": 21.18,
+      "confidence": 0.995
     },
     {
       "id": "w65",
       "word": "brutal",
       "text": "brutal",
-      "start": 25.64,
-      "end": 25.86,
-      "confidence": 0.997
+      "start": 21.18,
+      "end": 21.32,
+      "confidence": 0.998
     },
     {
       "id": "w66",
       "word": "610-degree",
       "text": "610-degree",
-      "start": 25.86,
-      "end": 27.24,
-      "confidence": 0.673
+      "start": 21.32,
+      "end": 22.36,
+      "confidence": 0.607
     },
     {
       "id": "w67",
       "word": "drop",
       "text": "drop",
-      "start": 27.24,
-      "end": 27.62,
+      "start": 22.36,
+      "end": 22.72,
       "confidence": 0.995
     },
     {
       "id": "w68",
       "word": "on",
       "text": "on",
-      "start": 27.62,
-      "end": 27.86,
-      "confidence": 0.996
+      "start": 22.72,
+      "end": 22.88,
+      "confidence": 0.991
     },
     {
       "id": "w69",
       "word": "the",
       "text": "the",
-      "start": 27.86,
-      "end": 27.98,
+      "start": 22.88,
+      "end": 22.98,
       "confidence": 0.996
     },
     {
       "id": "w70",
       "word": "exact",
       "text": "exact",
-      "start": 27.98,
-      "end": 28.36,
-      "confidence": 0.996
+      "start": 22.98,
+      "end": 23.24,
+      "confidence": 0.985
     },
     {
       "id": "w71",
       "word": "same",
       "text": "same",
-      "start": 28.36,
-      "end": 28.74,
+      "start": 23.24,
+      "end": 23.58,
       "confidence": 0.998
     },
     {
       "id": "w72",
       "word": "planet.",
       "text": "planet.",
-      "start": 28.74,
-      "end": 29.18,
-      "confidence": 0.999
+      "start": 23.58,
+      "end": 23.94,
+      "confidence": 0.998
     },
     {
       "id": "w73",
       "word": "So",
       "text": "So",
-      "start": 29.18,
-      "end": 29.84,
-      "confidence": 0.242
+      "start": 24.18,
+      "end": 24.36,
+      "confidence": 0.97
     },
     {
       "id": "w74",
       "word": "how",
       "text": "how",
-      "start": 29.84,
-      "end": 30.06,
-      "confidence": 0.836
+      "start": 24.36,
+      "end": 24.52,
+      "confidence": 0.957
     },
     {
       "id": "w75",
       "word": "does",
       "text": "does",
-      "start": 30.06,
-      "end": 30.28,
-      "confidence": 0.996
+      "start": 24.52,
+      "end": 24.68,
+      "confidence": 0.997
     },
     {
       "id": "w76",
       "word": "a",
       "text": "a",
-      "start": 30.28,
-      "end": 30.4,
-      "confidence": 0.962
+      "start": 24.68,
+      "end": 24.8,
+      "confidence": 0.744
     },
     {
       "id": "w77",
       "word": "scorching",
       "text": "scorching",
-      "start": 30.4,
-      "end": 30.84,
-      "confidence": 0.996
+      "start": 24.8,
+      "end": 25.12,
+      "confidence": 0.997
     },
     {
       "id": "w78",
       "word": "world",
       "text": "world",
-      "start": 30.84,
-      "end": 31.12,
+      "start": 25.12,
+      "end": 25.34,
       "confidence": 0.995
     },
     {
       "id": "w79",
       "word": "hold",
       "text": "hold",
-      "start": 31.12,
-      "end": 31.46,
-      "confidence": 0.996
+      "start": 25.34,
+      "end": 25.56,
+      "confidence": 0.998
     },
     {
       "id": "w80",
       "word": "onto",
       "text": "onto",
-      "start": 31.46,
-      "end": 31.74,
-      "confidence": 0.911
+      "start": 25.56,
+      "end": 25.74,
+      "confidence": 0.723
     },
     {
       "id": "w81",
       "word": "ice?",
       "text": "ice?",
-      "start": 31.74,
-      "end": 32.12,
-      "confidence": 0.986
+      "start": 25.74,
+      "end": 26.0,
+      "confidence": 0.424
     },
     {
       "id": "w82",
       "word": "Mercury's",
       "text": "Mercury's",
-      "start": 33.1,
-      "end": 33.3,
-      "confidence": 0.992
+      "start": 26.0,
+      "end": 26.76,
+      "confidence": 0.708
     },
     {
       "id": "w83",
       "word": "axis",
       "text": "axis",
-      "start": 33.3,
-      "end": 33.64,
-      "confidence": 0.992
+      "start": 26.76,
+      "end": 27.06,
+      "confidence": 0.986
     },
     {
       "id": "w84",
       "word": "tilts",
       "text": "tilts",
-      "start": 33.64,
-      "end": 34.1,
-      "confidence": 0.995
+      "start": 27.06,
+      "end": 27.48,
+      "confidence": 0.992
     },
     {
       "id": "w85",
       "word": "just",
       "text": "just",
-      "start": 34.1,
-      "end": 34.36,
-      "confidence": 0.993
+      "start": 27.48,
+      "end": 27.66,
+      "confidence": 0.983
     },
     {
       "id": "w86",
       "word": "0.03",
       "text": "0.03",
-      "start": 34.36,
-      "end": 36.02,
-      "confidence": 0.946
+      "start": 27.66,
+      "end": 28.86,
+      "confidence": 0.963
     },
     {
       "id": "w87",
       "word": "degrees,",
       "text": "degrees,",
-      "start": 36.02,
-      "end": 36.42,
-      "confidence": 0.838
+      "start": 28.86,
+      "end": 29.18,
+      "confidence": 0.836
     },
     {
       "id": "w88",
       "word": "so",
       "text": "so",
-      "start": 36.98,
-      "end": 37.16,
-      "confidence": 0.992
+      "start": 29.18,
+      "end": 29.48,
+      "confidence": 0.699
     },
     {
       "id": "w89",
       "word": "it",
       "text": "it",
-      "start": 37.16,
-      "end": 37.3,
-      "confidence": 0.996
+      "start": 29.48,
+      "end": 29.58,
+      "confidence": 0.99
     },
     {
       "id": "w90",
       "word": "stands",
       "text": "stands",
-      "start": 37.3,
-      "end": 37.56,
-      "confidence": 0.993
+      "start": 29.58,
+      "end": 29.78,
+      "confidence": 0.983
     },
     {
       "id": "w91",
       "word": "almost",
       "text": "almost",
-      "start": 37.56,
-      "end": 37.98,
-      "confidence": 0.996
+      "start": 29.78,
+      "end": 30.06,
+      "confidence": 0.985
     },
     {
       "id": "w92",
       "word": "straight",
       "text": "straight",
-      "start": 37.98,
-      "end": 38.36,
+      "start": 30.06,
+      "end": 30.32,
       "confidence": 0.998
     },
     {
       "id": "w93",
       "word": "up.",
       "text": "up.",
-      "start": 38.36,
-      "end": 38.68,
-      "confidence": 0.961
+      "start": 30.32,
+      "end": 30.64,
+      "confidence": 0.975
     },
     {
       "id": "w94",
       "word": "Deep",
       "text": "Deep",
-      "start": 39.38,
-      "end": 39.54,
-      "confidence": 0.998
+      "start": 30.94,
+      "end": 31.06,
+      "confidence": 0.994
     },
     {
       "id": "w95",
       "word": "craters",
       "text": "craters",
-      "start": 39.54,
-      "end": 39.98,
-      "confidence": 0.995
+      "start": 31.06,
+      "end": 31.44,
+      "confidence": 0.991
     },
     {
       "id": "w96",
       "word": "at",
       "text": "at",
-      "start": 39.98,
-      "end": 40.18,
-      "confidence": 0.981
+      "start": 31.44,
+      "end": 31.6,
+      "confidence": 0.993
     },
     {
       "id": "w97",
       "word": "its",
       "text": "its",
-      "start": 40.18,
-      "end": 40.36,
-      "confidence": 0.988
+      "start": 31.6,
+      "end": 31.76,
+      "confidence": 0.985
     },
     {
       "id": "w98",
       "word": "poles",
       "text": "poles",
-      "start": 40.36,
-      "end": 40.7,
-      "confidence": 0.997
+      "start": 31.76,
+      "end": 32.02,
+      "confidence": 0.996
     },
     {
       "id": "w99",
       "word": "never",
       "text": "never",
-      "start": 40.7,
-      "end": 41.12,
+      "start": 32.02,
+      "end": 32.36,
       "confidence": 0.994
     },
     {
       "id": "w100",
       "word": "see",
       "text": "see",
-      "start": 41.12,
-      "end": 41.4,
-      "confidence": 0.998
+      "start": 32.36,
+      "end": 32.58,
+      "confidence": 0.995
     },
     {
       "id": "w101",
       "word": "a",
       "text": "a",
-      "start": 41.4,
-      "end": 41.6,
-      "confidence": 0.997
+      "start": 32.58,
+      "end": 32.74,
+      "confidence": 0.996
     },
     {
       "id": "w102",
       "word": "single",
       "text": "single",
-      "start": 41.6,
-      "end": 41.88,
+      "start": 32.74,
+      "end": 32.94,
       "confidence": 0.999
     },
     {
       "id": "w103",
       "word": "ray",
       "text": "ray",
-      "start": 41.88,
-      "end": 42.2,
-      "confidence": 0.999
+      "start": 32.94,
+      "end": 33.18,
+      "confidence": 0.998
     },
     {
       "id": "w104",
       "word": "of",
       "text": "of",
-      "start": 42.2,
-      "end": 42.44,
-      "confidence": 0.999
+      "start": 33.18,
+      "end": 33.4,
+      "confidence": 0.998
     },
     {
       "id": "w105",
       "word": "sunlight.",
       "text": "sunlight.",
-      "start": 42.44,
-      "end": 42.84,
-      "confidence": 0.999
+      "start": 33.4,
+      "end": 33.74,
+      "confidence": 0.997
     },
     {
       "id": "w106",
       "word": "Inside",
       "text": "Inside",
-      "start": 43.28,
-      "end": 43.64,
-      "confidence": 0.995
+      "start": 34.42,
+      "end": 34.66,
+      "confidence": 0.979
     },
     {
       "id": "w107",
       "word": "those",
       "text": "those",
-      "start": 43.64,
-      "end": 43.94,
-      "confidence": 0.991
+      "start": 34.66,
+      "end": 34.92,
+      "confidence": 0.972
     },
     {
       "id": "w108",
       "word": "pitch-black",
       "text": "pitch-black",
-      "start": 43.94,
-      "end": 44.52,
-      "confidence": 0.865
+      "start": 34.92,
+      "end": 35.42,
+      "confidence": 0.798
     },
     {
       "id": "w109",
       "word": "shadows,",
       "text": "shadows,",
-      "start": 44.52,
-      "end": 45.08,
-      "confidence": 0.999
+      "start": 35.42,
+      "end": 35.92,
+      "confidence": 0.998
     },
     {
       "id": "w110",
       "word": "NASA's",
       "text": "NASA's",
-      "start": 45.52,
-      "end": 45.78,
+      "start": 36.08,
+      "end": 36.34,
       "confidence": 0.996
     },
     {
       "id": "w111",
       "word": "MESSENGER",
       "text": "MESSENGER",
-      "start": 45.78,
-      "end": 46.32,
-      "confidence": 0.679
+      "start": 36.34,
+      "end": 36.84,
+      "confidence": 0.629
     },
     {
       "id": "w112",
       "word": "spacecraft",
       "text": "spacecraft",
-      "start": 46.32,
-      "end": 46.9,
-      "confidence": 0.842
+      "start": 36.84,
+      "end": 37.24,
+      "confidence": 0.804
     },
     {
       "id": "w113",
       "word": "confirmed",
       "text": "confirmed",
-      "start": 46.9,
-      "end": 47.62,
-      "confidence": 0.986
+      "start": 37.24,
+      "end": 37.94,
+      "confidence": 0.983
     },
     {
       "id": "w114",
       "word": "real",
       "text": "real",
-      "start": 47.62,
-      "end": 48.04,
-      "confidence": 0.921
+      "start": 37.94,
+      "end": 38.36,
+      "confidence": 0.771
     },
     {
       "id": "w115",
       "word": "frozen",
       "text": "frozen",
-      "start": 48.04,
-      "end": 48.58,
-      "confidence": 0.739
+      "start": 38.36,
+      "end": 38.9,
+      "confidence": 0.677
     },
     {
       "id": "w116",
       "word": "water",
       "text": "water",
-      "start": 48.58,
-      "end": 48.88,
-      "confidence": 0.889
+      "start": 38.9,
+      "end": 39.18,
+      "confidence": 0.993
     },
     {
       "id": "w117",
       "word": "ice.",
       "text": "ice.",
-      "start": 48.88,
-      "end": 49.34,
-      "confidence": 0.988
+      "start": 39.18,
+      "end": 39.58,
+      "confidence": 0.992
     },
     {
       "id": "w118",
       "word": "Think",
       "text": "Think",
-      "start": 50.0,
-      "end": 50.12,
-      "confidence": 0.987
+      "start": 39.92,
+      "end": 40.04,
+      "confidence": 0.963
     },
     {
       "id": "w119",
       "word": "that's",
       "text": "that's",
-      "start": 50.12,
-      "end": 50.44,
-      "confidence": 0.986
+      "start": 40.04,
+      "end": 40.3,
+      "confidence": 0.994
     },
     {
       "id": "w120",
       "word": "wild?",
       "text": "wild?",
-      "start": 50.44,
-      "end": 50.78,
-      "confidence": 0.983
+      "start": 40.3,
+      "end": 40.6,
+      "confidence": 0.989
     },
     {
       "id": "w121",
       "word": "Wait",
       "text": "Wait",
-      "start": 51.48,
-      "end": 51.74,
-      "confidence": 0.994
+      "start": 40.92,
+      "end": 41.18,
+      "confidence": 0.979
     },
     {
       "id": "w122",
       "word": "until",
       "text": "until",
-      "start": 51.74,
-      "end": 52.1,
-      "confidence": 0.992
+      "start": 41.18,
+      "end": 41.46,
+      "confidence": 0.987
     },
     {
       "id": "w123",
       "word": "you",
       "text": "you",
-      "start": 52.1,
-      "end": 52.3,
+      "start": 41.46,
+      "end": 41.6,
       "confidence": 0.999
     },
     {
       "id": "w124",
       "word": "look",
       "text": "look",
-      "start": 52.3,
-      "end": 52.46,
-      "confidence": 0.998
+      "start": 41.6,
+      "end": 41.76,
+      "confidence": 0.997
     },
     {
       "id": "w125",
       "word": "up",
       "text": "up",
-      "start": 52.46,
-      "end": 52.62,
-      "confidence": 0.995
+      "start": 41.76,
+      "end": 41.9,
+      "confidence": 0.992
     },
     {
       "id": "w126",
       "word": "at",
       "text": "at",
-      "start": 52.62,
-      "end": 52.78,
-      "confidence": 0.997
+      "start": 41.9,
+      "end": 42.04,
+      "confidence": 0.995
     },
     {
       "id": "w127",
       "word": "the",
       "text": "the",
-      "start": 52.78,
-      "end": 52.86,
+      "start": 42.04,
+      "end": 42.1,
       "confidence": 0.997
     },
     {
       "id": "w128",
       "word": "sky.",
       "text": "sky.",
-      "start": 52.86,
-      "end": 53.2,
-      "confidence": 0.999
+      "start": 42.1,
+      "end": 42.4,
+      "confidence": 0.997
     },
     {
       "id": "w129",
       "word": "Mercury's",
       "text": "Mercury's",
-      "start": 53.92,
-      "end": 54.46,
-      "confidence": 0.99
+      "start": 42.84,
+      "end": 43.3,
+      "confidence": 0.991
     },
     {
       "id": "w130",
       "word": "orbit",
       "text": "orbit",
-      "start": 54.46,
-      "end": 54.72,
+      "start": 43.3,
+      "end": 43.5,
       "confidence": 0.997
     },
     {
       "id": "w131",
       "word": "is",
       "text": "is",
-      "start": 54.72,
-      "end": 54.94,
-      "confidence": 0.998
+      "start": 43.5,
+      "end": 43.7,
+      "confidence": 0.991
     },
     {
       "id": "w132",
       "word": "stretched",
       "text": "stretched",
-      "start": 54.94,
-      "end": 55.24,
-      "confidence": 0.996
+      "start": 43.7,
+      "end": 43.98,
+      "confidence": 0.998
     },
     {
       "id": "w133",
       "word": "into",
       "text": "into",
-      "start": 55.24,
-      "end": 55.58,
-      "confidence": 0.997
+      "start": 43.98,
+      "end": 44.28,
+      "confidence": 0.995
     },
     {
       "id": "w134",
       "word": "an",
       "text": "an",
-      "start": 55.58,
-      "end": 55.8,
-      "confidence": 0.998
+      "start": 44.28,
+      "end": 44.46,
+      "confidence": 0.996
     },
     {
       "id": "w135",
       "word": "oval,",
       "text": "oval,",
-      "start": 55.8,
-      "end": 56.12,
-      "confidence": 0.991
+      "start": 44.46,
+      "end": 44.66,
+      "confidence": 0.986
     },
     {
       "id": "w136",
       "word": "and",
       "text": "and",
-      "start": 56.12,
-      "end": 56.52,
-      "confidence": 0.402
+      "start": 44.66,
+      "end": 44.94,
+      "confidence": 0.716
     },
     {
       "id": "w137",
       "word": "it",
       "text": "it",
-      "start": 56.52,
-      "end": 56.64,
-      "confidence": 0.973
+      "start": 44.94,
+      "end": 45.06,
+      "confidence": 0.817
     },
     {
       "id": "w138",
       "word": "spins",
       "text": "spins",
-      "start": 56.64,
-      "end": 57.02,
+      "start": 45.06,
+      "end": 45.38,
       "confidence": 0.998
     },
     {
       "id": "w139",
       "word": "super",
       "text": "super",
-      "start": 57.02,
-      "end": 57.54,
-      "confidence": 0.997
+      "start": 45.38,
+      "end": 45.82,
+      "confidence": 0.995
     },
     {
       "id": "w140",
       "word": "slowly.",
       "text": "slowly.",
-      "start": 57.54,
-      "end": 58.1,
-      "confidence": 0.941
+      "start": 45.82,
+      "end": 46.28,
+      "confidence": 0.977
     },
     {
       "id": "w141",
       "word": "When",
       "text": "When",
-      "start": 58.1,
-      "end": 58.86,
-      "confidence": 0.281
+      "start": 46.7,
+      "end": 46.82,
+      "confidence": 0.996
     },
     {
       "id": "w142",
       "word": "it",
       "text": "it",
-      "start": 58.86,
-      "end": 58.98,
-      "confidence": 0.987
+      "start": 46.82,
+      "end": 46.92,
+      "confidence": 0.999
     },
     {
       "id": "w143",
       "word": "whips",
       "text": "whips",
-      "start": 58.98,
-      "end": 59.28,
+      "start": 46.92,
+      "end": 47.14,
       "confidence": 0.991
     },
     {
       "id": "w144",
       "word": "closest",
       "text": "closest",
-      "start": 59.28,
-      "end": 59.72,
-      "confidence": 0.968
+      "start": 47.14,
+      "end": 47.4,
+      "confidence": 0.941
     },
     {
       "id": "w145",
       "word": "to",
       "text": "to",
-      "start": 59.72,
-      "end": 59.96,
-      "confidence": 0.997
+      "start": 47.4,
+      "end": 47.66,
+      "confidence": 0.998
     },
     {
       "id": "w146",
       "word": "the",
       "text": "the",
-      "start": 59.96,
-      "end": 60.12,
+      "start": 47.66,
+      "end": 47.78,
       "confidence": 0.996
     },
     {
       "id": "w147",
       "word": "Sun,",
       "text": "Sun,",
-      "start": 60.12,
-      "end": 60.42,
-      "confidence": 0.529
+      "start": 47.78,
+      "end": 47.98,
+      "confidence": 0.333
     },
     {
       "id": "w148",
       "word": "its",
       "text": "its",
-      "start": 60.84,
-      "end": 60.94,
-      "confidence": 0.935
+      "start": 48.16,
+      "end": 48.26,
+      "confidence": 0.944
     },
     {
       "id": "w149",
       "word": "orbital",
       "text": "orbital",
-      "start": 60.94,
-      "end": 61.42,
-      "confidence": 0.985
+      "start": 48.26,
+      "end": 48.6,
+      "confidence": 0.976
     },
     {
       "id": "w150",
       "word": "speed",
       "text": "speed",
-      "start": 61.42,
-      "end": 61.94,
-      "confidence": 0.993
+      "start": 48.6,
+      "end": 49.04,
+      "confidence": 0.973
     },
     {
       "id": "w151",
       "word": "briefly",
       "text": "briefly",
-      "start": 61.94,
-      "end": 62.44,
-      "confidence": 0.985
+      "start": 49.04,
+      "end": 49.48,
+      "confidence": 0.99
     },
     {
       "id": "w152",
       "word": "beats",
       "text": "beats",
-      "start": 62.44,
-      "end": 62.78,
+      "start": 49.48,
+      "end": 49.74,
       "confidence": 0.998
     },
     {
       "id": "w153",
       "word": "its",
       "text": "its",
-      "start": 62.78,
-      "end": 63.02,
-      "confidence": 0.986
+      "start": 49.74,
+      "end": 49.96,
+      "confidence": 0.974
     },
     {
       "id": "w154",
       "word": "spin.",
       "text": "spin.",
-      "start": 63.02,
-      "end": 63.4,
-      "confidence": 0.998
+      "start": 49.96,
+      "end": 50.28,
+      "confidence": 0.999
     },
     {
       "id": "w155",
       "word": "Stand",
       "text": "Stand",
-      "start": 63.82,
-      "end": 64.04,
-      "confidence": 0.967
+      "start": 51.16,
+      "end": 51.36,
+      "confidence": 0.958
     },
     {
       "id": "w156",
       "word": "in",
       "text": "in",
-      "start": 64.04,
-      "end": 64.22,
-      "confidence": 0.995
+      "start": 51.36,
+      "end": 51.52,
+      "confidence": 0.994
     },
     {
       "id": "w157",
       "word": "the",
       "text": "the",
-      "start": 64.22,
-      "end": 64.3,
-      "confidence": 0.997
+      "start": 51.52,
+      "end": 51.6,
+      "confidence": 0.998
     },
     {
       "id": "w158",
       "word": "right",
       "text": "right",
-      "start": 64.3,
-      "end": 64.48,
+      "start": 51.6,
+      "end": 51.78,
       "confidence": 0.999
     },
     {
       "id": "w159",
       "word": "spot,",
       "text": "spot,",
-      "start": 64.48,
-      "end": 64.92,
+      "start": 51.78,
+      "end": 52.18,
       "confidence": 0.999
     },
     {
       "id": "w160",
       "word": "and",
       "text": "and",
-      "start": 64.92,
-      "end": 65.12,
-      "confidence": 0.782
+      "start": 52.18,
+      "end": 52.38,
+      "confidence": 0.919
     },
     {
       "id": "w161",
       "word": "you'll",
       "text": "you'll",
-      "start": 65.12,
-      "end": 65.32,
-      "confidence": 0.961
+      "start": 52.38,
+      "end": 52.54,
+      "confidence": 0.972
     },
     {
       "id": "w162",
       "word": "watch",
       "text": "watch",
-      "start": 65.32,
-      "end": 65.52,
-      "confidence": 0.996
+      "start": 52.54,
+      "end": 52.7,
+      "confidence": 0.994
     },
     {
       "id": "w163",
       "word": "a",
       "text": "a",
-      "start": 65.52,
-      "end": 65.74,
-      "confidence": 0.994
+      "start": 52.7,
+      "end": 52.86,
+      "confidence": 0.996
     },
     {
       "id": "w164",
       "word": "double",
       "text": "double",
-      "start": 65.74,
-      "end": 66.0,
+      "start": 52.86,
+      "end": 53.1,
       "confidence": 0.998
     },
     {
       "id": "w165",
       "word": "sunrise.",
       "text": "sunrise.",
-      "start": 66.0,
-      "end": 66.52,
-      "confidence": 0.836
+      "start": 53.1,
+      "end": 53.54,
+      "confidence": 0.924
     },
     {
       "id": "w166",
       "word": "The",
       "text": "The",
-      "start": 67.26,
-      "end": 67.4,
-      "confidence": 0.993
+      "start": 54.0,
+      "end": 54.18,
+      "confidence": 0.985
     },
     {
       "id": "w167",
       "word": "Sun",
       "text": "Sun",
-      "start": 67.4,
-      "end": 67.64,
-      "confidence": 0.942
+      "start": 54.18,
+      "end": 54.32,
+      "confidence": 0.812
     },
     {
       "id": "w168",
       "word": "climbs",
       "text": "climbs",
-      "start": 67.64,
-      "end": 68.1,
-      "confidence": 0.997
+      "start": 54.32,
+      "end": 54.64,
+      "confidence": 0.989
     },
     {
       "id": "w169",
       "word": "up,",
       "text": "up,",
-      "start": 68.1,
-      "end": 68.4,
-      "confidence": 0.999
+      "start": 54.64,
+      "end": 54.92,
+      "confidence": 0.998
     },
     {
       "id": "w170",
       "word": "stops",
       "text": "stops",
-      "start": 68.8,
-      "end": 69.04,
-      "confidence": 0.997
+      "start": 55.1,
+      "end": 55.3,
+      "confidence": 0.982
     },
     {
       "id": "w171",
       "word": "dead",
       "text": "dead",
-      "start": 69.04,
-      "end": 69.42,
-      "confidence": 0.999
+      "start": 55.3,
+      "end": 55.62,
+      "confidence": 0.144
     },
     {
       "id": "w172",
       "word": "in",
       "text": "in",
-      "start": 69.42,
-      "end": 69.58,
-      "confidence": 0.993
+      "start": 55.62,
+      "end": 55.76,
+      "confidence": 0.996
     },
     {
       "id": "w173",
       "word": "the",
       "text": "the",
-      "start": 69.58,
-      "end": 69.7,
-      "confidence": 0.999
+      "start": 55.76,
+      "end": 55.88,
+      "confidence": 0.998
     },
     {
       "id": "w174",
       "word": "sky,",
       "text": "sky,",
-      "start": 69.7,
-      "end": 70.08,
-      "confidence": 0.999
+      "start": 55.88,
+      "end": 56.16,
+      "confidence": 0.997
     },
     {
       "id": "w175",
       "word": "slides",
       "text": "slides",
-      "start": 71.0,
-      "end": 71.04,
-      "confidence": 0.997
+      "start": 56.3,
+      "end": 56.62,
+      "confidence": 0.992
     },
     {
       "id": "w176",
       "word": "backward,",
       "text": "backward,",
-      "start": 71.04,
-      "end": 71.56,
-      "confidence": 0.94
+      "start": 56.62,
+      "end": 57.12,
+      "confidence": 0.902
     },
     {
       "id": "w177",
       "word": "and",
       "text": "and",
-      "start": 71.56,
-      "end": 71.76,
-      "confidence": 0.753
+      "start": 57.12,
+      "end": 57.32,
+      "confidence": 0.826
     },
     {
       "id": "w178",
       "word": "rises",
       "text": "rises",
-      "start": 71.76,
-      "end": 72.2,
+      "start": 57.32,
+      "end": 57.62,
       "confidence": 0.996
     },
     {
       "id": "w179",
       "word": "a",
       "text": "a",
-      "start": 72.2,
-      "end": 72.46,
-      "confidence": 0.996
+      "start": 57.62,
+      "end": 57.84,
+      "confidence": 0.994
     },
     {
       "id": "w180",
       "word": "second",
       "text": "second",
-      "start": 72.46,
-      "end": 72.7,
+      "start": 57.84,
+      "end": 58.06,
       "confidence": 0.998
     },
     {
       "id": "w181",
       "word": "time.",
       "text": "time.",
-      "start": 72.7,
-      "end": 73.2,
+      "start": 58.06,
+      "end": 58.44,
       "confidence": 0.999
     },
     {
       "id": "w182",
       "word": "And",
       "text": "And",
-      "start": 73.7,
-      "end": 73.84,
-      "confidence": 0.961
+      "start": 58.82,
+      "end": 58.86,
+      "confidence": 0.905
     },
     {
       "id": "w183",
       "word": "if",
       "text": "if",
-      "start": 73.84,
-      "end": 73.96,
-      "confidence": 0.975
+      "start": 58.86,
+      "end": 58.94,
+      "confidence": 0.965
     },
     {
       "id": "w184",
       "word": "you",
       "text": "you",
-      "start": 73.96,
-      "end": 74.2,
+      "start": 58.94,
+      "end": 59.08,
       "confidence": 0.999
     },
     {
       "id": "w185",
       "word": "slice",
       "text": "slice",
-      "start": 74.2,
-      "end": 74.48,
-      "confidence": 0.998
+      "start": 59.08,
+      "end": 59.3,
+      "confidence": 0.997
     },
     {
       "id": "w186",
       "word": "Mercury",
       "text": "Mercury",
-      "start": 74.48,
-      "end": 74.94,
-      "confidence": 0.869
+      "start": 59.3,
+      "end": 59.68,
+      "confidence": 0.518
     },
     {
       "id": "w187",
       "word": "open,",
       "text": "open,",
-      "start": 74.94,
-      "end": 75.44,
+      "start": 59.68,
+      "end": 60.1,
       "confidence": 0.995
     },
     {
       "id": "w188",
       "word": "it",
       "text": "it",
-      "start": 75.72,
-      "end": 75.92,
-      "confidence": 0.998
+      "start": 60.26,
+      "end": 60.36,
+      "confidence": 0.997
     },
     {
       "id": "w189",
       "word": "gets",
       "text": "gets",
-      "start": 75.92,
-      "end": 76.14,
-      "confidence": 0.994
+      "start": 60.36,
+      "end": 60.56,
+      "confidence": 0.991
     },
     {
       "id": "w190",
       "word": "even",
       "text": "even",
-      "start": 76.14,
-      "end": 76.48,
-      "confidence": 0.996
+      "start": 60.56,
+      "end": 60.8,
+      "confidence": 0.993
     },
     {
       "id": "w191",
       "word": "stranger.",
       "text": "stranger.",
-      "start": 76.48,
-      "end": 77.08,
-      "confidence": 0.997
+      "start": 60.8,
+      "end": 61.26,
+      "confidence": 0.996
     },
     {
       "id": "w192",
       "word": "Beneath",
       "text": "Beneath",
-      "start": 77.82,
-      "end": 78.1,
-      "confidence": 0.997
+      "start": 61.82,
+      "end": 62.04,
+      "confidence": 0.998
     },
     {
       "id": "w193",
       "word": "the",
       "text": "the",
-      "start": 78.1,
-      "end": 78.24,
-      "confidence": 0.997
+      "start": 62.04,
+      "end": 62.16,
+      "confidence": 0.99
     },
     {
       "id": "w194",
       "word": "surface,",
       "text": "surface,",
-      "start": 78.24,
-      "end": 78.66,
-      "confidence": 0.999
+      "start": 62.16,
+      "end": 62.48,
+      "confidence": 0.998
     },
     {
       "id": "w195",
       "word": "it's",
       "text": "it's",
-      "start": 78.9,
-      "end": 79.08,
-      "confidence": 0.983
+      "start": 62.66,
+      "end": 62.82,
+      "confidence": 0.985
     },
     {
       "id": "w196",
       "word": "basically",
       "text": "basically",
-      "start": 79.08,
-      "end": 79.62,
-      "confidence": 0.995
+      "start": 62.82,
+      "end": 63.2,
+      "confidence": 0.993
     },
     {
       "id": "w197",
       "word": "a",
       "text": "a",
-      "start": 79.62,
-      "end": 79.86,
-      "confidence": 0.995
+      "start": 63.2,
+      "end": 63.44,
+      "confidence": 0.992
     },
     {
       "id": "w198",
       "word": "giant",
       "text": "giant",
-      "start": 79.86,
-      "end": 80.32,
-      "confidence": 0.997
+      "start": 63.44,
+      "end": 63.76,
+      "confidence": 0.998
     },
     {
       "id": "w199",
       "word": "metal",
       "text": "metal",
-      "start": 80.32,
-      "end": 80.7,
-      "confidence": 0.991
+      "start": 63.76,
+      "end": 64.06,
+      "confidence": 0.995
     },
     {
       "id": "w200",
       "word": "cannonball.",
       "text": "cannonball.",
-      "start": 80.7,
-      "end": 81.36,
-      "confidence": 0.905
+      "start": 64.06,
+      "end": 64.68,
+      "confidence": 0.913
     },
     {
       "id": "w201",
       "word": "Its",
       "text": "Its",
-      "start": 81.86,
-      "end": 82.08,
-      "confidence": 0.885
+      "start": 64.96,
+      "end": 65.06,
+      "confidence": 0.773
     },
     {
       "id": "w202",
       "word": "iron",
       "text": "iron",
-      "start": 82.08,
-      "end": 82.5,
-      "confidence": 0.965
+      "start": 65.06,
+      "end": 65.36,
+      "confidence": 0.984
     },
     {
       "id": "w203",
       "word": "core",
       "text": "core",
-      "start": 82.5,
-      "end": 82.84,
+      "start": 65.36,
+      "end": 65.64,
       "confidence": 0.999
     },
     {
       "id": "w204",
       "word": "takes",
       "text": "takes",
-      "start": 82.84,
-      "end": 83.16,
-      "confidence": 0.994
+      "start": 65.64,
+      "end": 65.88,
+      "confidence": 0.992
     },
     {
       "id": "w205",
       "word": "up",
       "text": "up",
-      "start": 83.16,
-      "end": 83.4,
+      "start": 65.88,
+      "end": 66.08,
       "confidence": 0.997
     },
     {
       "id": "w206",
       "word": "85",
       "text": "85",
-      "start": 83.4,
-      "end": 84.06,
-      "confidence": 0.975
+      "start": 66.08,
+      "end": 66.56,
+      "confidence": 0.984
     },
     {
       "id": "w207",
       "word": "percent",
       "text": "percent",
-      "start": 84.06,
-      "end": 84.5,
-      "confidence": 0.121
+      "start": 66.56,
+      "end": 67.0,
+      "confidence": 0.918
     },
     {
       "id": "w208",
       "word": "of",
       "text": "of",
-      "start": 84.5,
-      "end": 84.7,
-      "confidence": 0.999
+      "start": 67.0,
+      "end": 67.16,
+      "confidence": 0.997
     },
     {
       "id": "w209",
       "word": "the",
       "text": "the",
-      "start": 84.7,
-      "end": 84.84,
-      "confidence": 0.996
+      "start": 67.16,
+      "end": 67.26,
+      "confidence": 0.994
     },
     {
       "id": "w210",
       "word": "planet's",
       "text": "planet's",
-      "start": 84.84,
-      "end": 85.28,
-      "confidence": 0.986
+      "start": 67.26,
+      "end": 67.68,
+      "confidence": 0.994
     },
     {
       "id": "w211",
       "word": "radius.",
       "text": "radius.",
-      "start": 85.28,
-      "end": 85.7,
+      "start": 67.68,
+      "end": 68.04,
       "confidence": 0.999
     },
     {
       "id": "w212",
       "word": "The",
       "text": "The",
-      "start": 85.7,
-      "end": 86.3,
-      "confidence": 0.602
+      "start": 68.84,
+      "end": 68.98,
+      "confidence": 0.989
     },
     {
       "id": "w213",
       "word": "rocky",
       "text": "rocky",
-      "start": 86.3,
-      "end": 86.64,
-      "confidence": 0.938
+      "start": 68.98,
+      "end": 69.32,
+      "confidence": 0.988
     },
     {
       "id": "w214",
       "word": "shell",
       "text": "shell",
-      "start": 86.64,
-      "end": 86.98,
-      "confidence": 0.991
+      "start": 69.32,
+      "end": 69.6,
+      "confidence": 0.997
     },
     {
       "id": "w215",
       "word": "around",
       "text": "around",
-      "start": 86.98,
-      "end": 87.32,
-      "confidence": 0.99
+      "start": 69.6,
+      "end": 69.96,
+      "confidence": 0.995
     },
     {
       "id": "w216",
       "word": "it",
       "text": "it",
-      "start": 87.32,
-      "end": 87.52,
-      "confidence": 0.976
+      "start": 69.96,
+      "end": 70.16,
+      "confidence": 0.99
     },
     {
       "id": "w217",
       "word": "is",
       "text": "is",
-      "start": 87.52,
-      "end": 87.66,
-      "confidence": 0.996
+      "start": 70.16,
+      "end": 70.34,
+      "confidence": 0.995
     },
     {
       "id": "w218",
       "word": "just",
       "text": "just",
-      "start": 87.66,
-      "end": 87.88,
-      "confidence": 0.981
+      "start": 70.34,
+      "end": 70.58,
+      "confidence": 0.989
     },
     {
       "id": "w219",
       "word": "400",
       "text": "400",
-      "start": 87.88,
-      "end": 88.64,
-      "confidence": 0.925
+      "start": 70.58,
+      "end": 71.22,
+      "confidence": 0.983
     },
     {
       "id": "w220",
       "word": "kilometers",
       "text": "kilometers",
-      "start": 88.64,
-      "end": 89.16,
-      "confidence": 0.502
+      "start": 71.22,
+      "end": 71.74,
+      "confidence": 0.627
     },
     {
       "id": "w221",
       "word": "thick.",
       "text": "thick.",
-      "start": 89.16,
-      "end": 89.68,
+      "start": 71.74,
+      "end": 72.3,
       "confidence": 0.998
     },
     {
       "id": "w222",
       "word": "So,",
       "text": "So,",
-      "start": 90.44,
-      "end": 90.5,
-      "confidence": 0.986
+      "start": 72.62,
+      "end": 72.86,
+      "confidence": 0.992
     },
     {
       "id": "w223",
       "word": "what's",
       "text": "what's",
-      "start": 90.5,
-      "end": 91.02,
-      "confidence": 0.795
+      "start": 72.86,
+      "end": 73.26,
+      "confidence": 0.789
     },
     {
       "id": "w224",
-      "word": "crazier—ice",
-      "text": "crazier—ice",
-      "start": 91.02,
-      "end": 92.2,
-      "confidence": 0.995
+      "word": "crazier\u2014ice",
+      "text": "crazier\u2014ice",
+      "start": 73.26,
+      "end": 73.96,
+      "confidence": 0.993
     },
     {
       "id": "w225",
       "word": "right",
       "text": "right",
-      "start": 92.2,
-      "end": 92.46,
-      "confidence": 0.991
+      "start": 73.96,
+      "end": 74.24,
+      "confidence": 0.997
     },
     {
       "id": "w226",
       "word": "next",
       "text": "next",
-      "start": 92.46,
-      "end": 92.72,
+      "start": 74.24,
+      "end": 74.48,
       "confidence": 0.999
     },
     {
       "id": "w227",
       "word": "to",
       "text": "to",
-      "start": 92.72,
-      "end": 92.9,
+      "start": 74.48,
+      "end": 74.64,
       "confidence": 0.997
     },
     {
       "id": "w228",
       "word": "the",
       "text": "the",
-      "start": 92.9,
-      "end": 93.02,
-      "confidence": 0.996
+      "start": 74.64,
+      "end": 74.76,
+      "confidence": 0.994
     },
     {
       "id": "w229",
       "word": "Sun,",
       "text": "Sun,",
-      "start": 93.02,
-      "end": 93.28,
-      "confidence": 0.696
+      "start": 74.76,
+      "end": 74.98,
+      "confidence": 0.158
     },
     {
       "id": "w230",
       "word": "or",
       "text": "or",
-      "start": 93.28,
-      "end": 93.6,
-      "confidence": 0.742
+      "start": 74.98,
+      "end": 75.28,
+      "confidence": 0.652
     },
     {
       "id": "w231",
       "word": "a",
       "text": "a",
-      "start": 93.6,
-      "end": 93.78,
-      "confidence": 0.99
+      "start": 75.28,
+      "end": 75.44,
+      "confidence": 0.978
     },
     {
       "id": "w232",
       "word": "double",
       "text": "double",
-      "start": 93.78,
-      "end": 94.04,
-      "confidence": 0.992
+      "start": 75.44,
+      "end": 75.68,
+      "confidence": 0.981
     },
     {
       "id": "w233",
       "word": "sunrise?",
       "text": "sunrise?",
-      "start": 94.04,
-      "end": 94.58,
-      "confidence": 0.983
+      "start": 75.68,
+      "end": 76.18,
+      "confidence": 0.976
     },
     {
       "id": "w234",
       "word": "Comment",
       "text": "Comment",
-      "start": 95.38,
-      "end": 95.58,
-      "confidence": 0.809
+      "start": 76.7,
+      "end": 76.84,
+      "confidence": 0.984
     },
     {
       "id": "w235",
       "word": "ICE",
       "text": "ICE",
-      "start": 95.58,
-      "end": 95.98,
-      "confidence": 0.249
+      "start": 76.84,
+      "end": 77.18,
+      "confidence": 0.18
     },
     {
       "id": "w236",
       "word": "or",
       "text": "or",
-      "start": 95.98,
-      "end": 96.34,
-      "confidence": 0.986
+      "start": 77.18,
+      "end": 77.56,
+      "confidence": 0.962
     },
     {
       "id": "w237",
       "word": "SUNRISE!",
       "text": "SUNRISE!",
-      "start": 96.34,
-      "end": 96.76,
-      "confidence": 0.945
+      "start": 77.56,
+      "end": 77.88,
+      "confidence": 0.963
     }
   ],
   "segments": [
     {
       "id": 0,
       "start": 0.0,
-      "end": 1.46,
+      "end": 1.18,
       "text": "Mercury is a cosmic",
       "word_ids": [
         "w0",
@@ -1942,8 +1942,8 @@
     },
     {
       "id": 1,
-      "start": 1.46,
-      "end": 2.58,
+      "start": 1.18,
+      "end": 2.2,
       "text": "glitch that shouldn't even",
       "word_ids": [
         "w4",
@@ -1954,8 +1954,8 @@
     },
     {
       "id": 2,
-      "start": 2.58,
-      "end": 3.32,
+      "start": 2.2,
+      "end": 2.86,
       "text": "make sense.",
       "word_ids": [
         "w8",
@@ -1964,8 +1964,8 @@
     },
     {
       "id": 3,
-      "start": 3.86,
-      "end": 4.8,
+      "start": 3.26,
+      "end": 4.1,
       "text": "It sits right next",
       "word_ids": [
         "w10",
@@ -1976,8 +1976,8 @@
     },
     {
       "id": 4,
-      "start": 4.8,
-      "end": 6.06,
+      "start": 4.1,
+      "end": 4.86,
       "text": "to the Sun, yet",
       "word_ids": [
         "w14",
@@ -1988,8 +1988,8 @@
     },
     {
       "id": 5,
-      "start": 6.06,
-      "end": 7.44,
+      "start": 4.86,
+      "end": 5.98,
       "text": "it has real frozen",
       "word_ids": [
         "w18",
@@ -2000,9 +2000,9 @@
     },
     {
       "id": 6,
-      "start": 7.44,
-      "end": 8.7,
-      "text": "ice on its surface.",
+      "start": 5.98,
+      "end": 7.12,
+      "text": "ICE on its surface.",
       "word_ids": [
         "w22",
         "w23",
@@ -2012,8 +2012,8 @@
     },
     {
       "id": 7,
-      "start": 9.42,
-      "end": 10.28,
+      "start": 7.68,
+      "end": 8.5,
       "text": "Just look at its",
       "word_ids": [
         "w26",
@@ -2024,8 +2024,8 @@
     },
     {
       "id": 8,
-      "start": 10.28,
-      "end": 11.92,
+      "start": 8.5,
+      "end": 9.8,
       "text": "insane temperature swing.",
       "word_ids": [
         "w30",
@@ -2035,8 +2035,8 @@
     },
     {
       "id": 9,
-      "start": 12.52,
-      "end": 13.48,
+      "start": 10.14,
+      "end": 10.88,
       "text": "Because it has almost",
       "word_ids": [
         "w33",
@@ -2047,8 +2047,8 @@
     },
     {
       "id": 10,
-      "start": 13.48,
-      "end": 14.96,
+      "start": 10.88,
+      "end": 12.22,
       "text": "no atmosphere to trap",
       "word_ids": [
         "w37",
@@ -2059,8 +2059,8 @@
     },
     {
       "id": 11,
-      "start": 14.96,
-      "end": 16.92,
+      "start": 12.22,
+      "end": 13.74,
       "text": "heat, its daytime side",
       "word_ids": [
         "w41",
@@ -2071,8 +2071,8 @@
     },
     {
       "id": 12,
-      "start": 16.92,
-      "end": 18.92,
+      "start": 13.74,
+      "end": 15.42,
       "text": "roasts at 430 degrees",
       "word_ids": [
         "w45",
@@ -2083,8 +2083,8 @@
     },
     {
       "id": 13,
-      "start": 18.92,
-      "end": 19.56,
+      "start": 15.42,
+      "end": 15.94,
       "text": "Celsius.",
       "word_ids": [
         "w49"
@@ -2092,8 +2092,8 @@
     },
     {
       "id": 14,
-      "start": 19.98,
-      "end": 20.66,
+      "start": 16.74,
+      "end": 17.42,
       "text": "Step into the night",
       "word_ids": [
         "w50",
@@ -2104,8 +2104,8 @@
     },
     {
       "id": 15,
-      "start": 20.66,
-      "end": 22.02,
+      "start": 17.42,
+      "end": 18.36,
       "text": "side, and it crashes",
       "word_ids": [
         "w54",
@@ -2116,8 +2116,8 @@
     },
     {
       "id": 16,
-      "start": 22.02,
-      "end": 24.0,
+      "start": 18.36,
+      "end": 19.92,
       "text": "to minus 180 degrees",
       "word_ids": [
         "w58",
@@ -2128,8 +2128,8 @@
     },
     {
       "id": 17,
-      "start": 24.0,
-      "end": 24.6,
+      "start": 19.92,
+      "end": 20.4,
       "text": "Celsius.",
       "word_ids": [
         "w62"
@@ -2137,8 +2137,8 @@
     },
     {
       "id": 18,
-      "start": 25.14,
-      "end": 27.24,
+      "start": 20.78,
+      "end": 22.36,
       "text": "That's a brutal 610-degree",
       "word_ids": [
         "w63",
@@ -2149,8 +2149,8 @@
     },
     {
       "id": 19,
-      "start": 27.24,
-      "end": 28.36,
+      "start": 22.36,
+      "end": 23.24,
       "text": "drop on the exact",
       "word_ids": [
         "w67",
@@ -2161,8 +2161,8 @@
     },
     {
       "id": 20,
-      "start": 28.36,
-      "end": 29.18,
+      "start": 23.24,
+      "end": 23.94,
       "text": "same planet.",
       "word_ids": [
         "w71",
@@ -2171,8 +2171,8 @@
     },
     {
       "id": 21,
-      "start": 29.18,
-      "end": 30.4,
+      "start": 24.18,
+      "end": 24.8,
       "text": "So how does a",
       "word_ids": [
         "w73",
@@ -2183,8 +2183,8 @@
     },
     {
       "id": 22,
-      "start": 30.4,
-      "end": 31.74,
+      "start": 24.8,
+      "end": 25.74,
       "text": "scorching world hold onto",
       "word_ids": [
         "w77",
@@ -2195,17 +2195,17 @@
     },
     {
       "id": 23,
-      "start": 31.74,
-      "end": 32.12,
-      "text": "ice?",
+      "start": 25.74,
+      "end": 26.0,
+      "text": "ICE?",
       "word_ids": [
         "w81"
       ]
     },
     {
       "id": 24,
-      "start": 33.1,
-      "end": 34.36,
+      "start": 26.0,
+      "end": 27.66,
       "text": "Mercury's axis tilts just",
       "word_ids": [
         "w82",
@@ -2216,40 +2216,32 @@
     },
     {
       "id": 25,
-      "start": 34.36,
-      "end": 36.42,
-      "text": "0.03 degrees,",
+      "start": 27.66,
+      "end": 29.58,
+      "text": "0.03 degrees, so it",
       "word_ids": [
         "w86",
-        "w87"
+        "w87",
+        "w88",
+        "w89"
       ]
     },
     {
       "id": 26,
-      "start": 36.98,
-      "end": 37.98,
-      "text": "so it stands almost",
+      "start": 29.58,
+      "end": 30.64,
+      "text": "stands almost straight up.",
       "word_ids": [
-        "w88",
-        "w89",
         "w90",
-        "w91"
-      ]
-    },
-    {
-      "id": 27,
-      "start": 37.98,
-      "end": 38.68,
-      "text": "straight up.",
-      "word_ids": [
+        "w91",
         "w92",
         "w93"
       ]
     },
     {
-      "id": 28,
-      "start": 39.38,
-      "end": 40.36,
+      "id": 27,
+      "start": 30.94,
+      "end": 31.76,
       "text": "Deep craters at its",
       "word_ids": [
         "w94",
@@ -2259,9 +2251,9 @@
       ]
     },
     {
-      "id": 29,
-      "start": 40.36,
-      "end": 41.6,
+      "id": 28,
+      "start": 31.76,
+      "end": 32.74,
       "text": "poles never see a",
       "word_ids": [
         "w98",
@@ -2271,9 +2263,9 @@
       ]
     },
     {
-      "id": 30,
-      "start": 41.6,
-      "end": 42.84,
+      "id": 29,
+      "start": 32.74,
+      "end": 33.74,
       "text": "single ray of sunlight.",
       "word_ids": [
         "w102",
@@ -2283,9 +2275,9 @@
       ]
     },
     {
-      "id": 31,
-      "start": 43.28,
-      "end": 44.52,
+      "id": 30,
+      "start": 34.42,
+      "end": 35.42,
       "text": "Inside those pitch-black",
       "word_ids": [
         "w106",
@@ -2294,9 +2286,9 @@
       ]
     },
     {
-      "id": 32,
-      "start": 44.52,
-      "end": 46.32,
+      "id": 31,
+      "start": 35.42,
+      "end": 36.84,
       "text": "shadows, NASA's MESSENGER",
       "word_ids": [
         "w109",
@@ -2305,9 +2297,9 @@
       ]
     },
     {
-      "id": 33,
-      "start": 46.32,
-      "end": 48.58,
+      "id": 32,
+      "start": 36.84,
+      "end": 38.9,
       "text": "spacecraft confirmed real frozen",
       "word_ids": [
         "w112",
@@ -2317,19 +2309,19 @@
       ]
     },
     {
-      "id": 34,
-      "start": 48.58,
-      "end": 49.34,
-      "text": "water ice.",
+      "id": 33,
+      "start": 38.9,
+      "end": 39.58,
+      "text": "water ICE.",
       "word_ids": [
         "w116",
         "w117"
       ]
     },
     {
-      "id": 35,
-      "start": 50.0,
-      "end": 50.78,
+      "id": 34,
+      "start": 39.92,
+      "end": 40.6,
       "text": "Think that's wild?",
       "word_ids": [
         "w118",
@@ -2338,9 +2330,9 @@
       ]
     },
     {
-      "id": 36,
-      "start": 51.48,
-      "end": 52.46,
+      "id": 35,
+      "start": 40.92,
+      "end": 41.76,
       "text": "Wait until you look",
       "word_ids": [
         "w121",
@@ -2350,9 +2342,9 @@
       ]
     },
     {
-      "id": 37,
-      "start": 52.46,
-      "end": 53.2,
+      "id": 36,
+      "start": 41.76,
+      "end": 42.4,
       "text": "up at the sky.",
       "word_ids": [
         "w125",
@@ -2362,9 +2354,9 @@
       ]
     },
     {
-      "id": 38,
-      "start": 53.92,
-      "end": 55.24,
+      "id": 37,
+      "start": 42.84,
+      "end": 43.98,
       "text": "Mercury's orbit is stretched",
       "word_ids": [
         "w129",
@@ -2374,9 +2366,9 @@
       ]
     },
     {
-      "id": 39,
-      "start": 55.24,
-      "end": 56.52,
+      "id": 38,
+      "start": 43.98,
+      "end": 44.94,
       "text": "into an oval, and",
       "word_ids": [
         "w133",
@@ -2386,9 +2378,9 @@
       ]
     },
     {
-      "id": 40,
-      "start": 56.52,
-      "end": 58.1,
+      "id": 39,
+      "start": 44.94,
+      "end": 46.28,
       "text": "it spins super slowly.",
       "word_ids": [
         "w137",
@@ -2398,9 +2390,9 @@
       ]
     },
     {
-      "id": 41,
-      "start": 58.1,
-      "end": 59.72,
+      "id": 40,
+      "start": 46.7,
+      "end": 47.4,
       "text": "When it whips closest",
       "word_ids": [
         "w141",
@@ -2410,9 +2402,9 @@
       ]
     },
     {
-      "id": 42,
-      "start": 59.72,
-      "end": 60.94,
+      "id": 41,
+      "start": 47.4,
+      "end": 48.26,
       "text": "to the Sun, its",
       "word_ids": [
         "w145",
@@ -2422,9 +2414,9 @@
       ]
     },
     {
-      "id": 43,
-      "start": 60.94,
-      "end": 62.78,
+      "id": 42,
+      "start": 48.26,
+      "end": 49.74,
       "text": "orbital speed briefly beats",
       "word_ids": [
         "w149",
@@ -2434,9 +2426,9 @@
       ]
     },
     {
-      "id": 44,
-      "start": 62.78,
-      "end": 63.4,
+      "id": 43,
+      "start": 49.74,
+      "end": 50.28,
       "text": "its spin.",
       "word_ids": [
         "w153",
@@ -2444,9 +2436,9 @@
       ]
     },
     {
-      "id": 45,
-      "start": 63.82,
-      "end": 64.48,
+      "id": 44,
+      "start": 51.16,
+      "end": 51.78,
       "text": "Stand in the right",
       "word_ids": [
         "w155",
@@ -2456,9 +2448,9 @@
       ]
     },
     {
-      "id": 46,
-      "start": 64.48,
-      "end": 65.52,
+      "id": 45,
+      "start": 51.78,
+      "end": 52.7,
       "text": "spot, and you'll watch",
       "word_ids": [
         "w159",
@@ -2468,10 +2460,10 @@
       ]
     },
     {
-      "id": 47,
-      "start": 65.52,
-      "end": 66.52,
-      "text": "a double sunrise.",
+      "id": 46,
+      "start": 52.7,
+      "end": 53.54,
+      "text": "a double SUNRISE.",
       "word_ids": [
         "w163",
         "w164",
@@ -2479,9 +2471,9 @@
       ]
     },
     {
-      "id": 48,
-      "start": 67.26,
-      "end": 68.4,
+      "id": 47,
+      "start": 54.0,
+      "end": 54.92,
       "text": "The Sun climbs up,",
       "word_ids": [
         "w166",
@@ -2491,9 +2483,9 @@
       ]
     },
     {
-      "id": 49,
-      "start": 68.8,
-      "end": 69.7,
+      "id": 48,
+      "start": 55.1,
+      "end": 55.88,
       "text": "stops dead in the",
       "word_ids": [
         "w170",
@@ -2503,41 +2495,33 @@
       ]
     },
     {
-      "id": 50,
-      "start": 69.7,
-      "end": 70.08,
-      "text": "sky,",
+      "id": 49,
+      "start": 55.88,
+      "end": 57.32,
+      "text": "sky, slides backward, and",
       "word_ids": [
-        "w174"
-      ]
-    },
-    {
-      "id": 51,
-      "start": 71.0,
-      "end": 72.2,
-      "text": "slides backward, and rises",
-      "word_ids": [
+        "w174",
         "w175",
         "w176",
-        "w177",
-        "w178"
+        "w177"
       ]
     },
     {
-      "id": 52,
-      "start": 72.2,
-      "end": 73.2,
-      "text": "a second time.",
+      "id": 50,
+      "start": 57.32,
+      "end": 58.44,
+      "text": "rises a second time.",
       "word_ids": [
+        "w178",
         "w179",
         "w180",
         "w181"
       ]
     },
     {
-      "id": 53,
-      "start": 73.7,
-      "end": 74.48,
+      "id": 51,
+      "start": 58.82,
+      "end": 59.3,
       "text": "And if you slice",
       "word_ids": [
         "w182",
@@ -2547,9 +2531,9 @@
       ]
     },
     {
-      "id": 54,
-      "start": 74.48,
-      "end": 76.14,
+      "id": 52,
+      "start": 59.3,
+      "end": 60.56,
       "text": "Mercury open, it gets",
       "word_ids": [
         "w186",
@@ -2559,9 +2543,9 @@
       ]
     },
     {
-      "id": 55,
-      "start": 76.14,
-      "end": 77.08,
+      "id": 53,
+      "start": 60.56,
+      "end": 61.26,
       "text": "even stranger.",
       "word_ids": [
         "w190",
@@ -2569,9 +2553,9 @@
       ]
     },
     {
-      "id": 56,
-      "start": 77.82,
-      "end": 79.08,
+      "id": 54,
+      "start": 61.82,
+      "end": 62.82,
       "text": "Beneath the surface, it's",
       "word_ids": [
         "w192",
@@ -2581,9 +2565,9 @@
       ]
     },
     {
-      "id": 57,
-      "start": 79.08,
-      "end": 80.7,
+      "id": 55,
+      "start": 62.82,
+      "end": 64.06,
       "text": "basically a giant metal",
       "word_ids": [
         "w196",
@@ -2593,18 +2577,18 @@
       ]
     },
     {
-      "id": 58,
-      "start": 80.7,
-      "end": 81.36,
+      "id": 56,
+      "start": 64.06,
+      "end": 64.68,
       "text": "cannonball.",
       "word_ids": [
         "w200"
       ]
     },
     {
-      "id": 59,
-      "start": 81.86,
-      "end": 83.16,
+      "id": 57,
+      "start": 64.96,
+      "end": 65.88,
       "text": "Its iron core takes",
       "word_ids": [
         "w201",
@@ -2614,9 +2598,9 @@
       ]
     },
     {
-      "id": 60,
-      "start": 83.16,
-      "end": 84.7,
+      "id": 58,
+      "start": 65.88,
+      "end": 67.16,
       "text": "up 85 percent of",
       "word_ids": [
         "w205",
@@ -2626,9 +2610,9 @@
       ]
     },
     {
-      "id": 61,
-      "start": 84.7,
-      "end": 85.7,
+      "id": 59,
+      "start": 67.16,
+      "end": 68.04,
       "text": "the planet's radius.",
       "word_ids": [
         "w209",
@@ -2637,9 +2621,9 @@
       ]
     },
     {
-      "id": 62,
-      "start": 85.7,
-      "end": 87.32,
+      "id": 60,
+      "start": 68.84,
+      "end": 69.96,
       "text": "The rocky shell around",
       "word_ids": [
         "w212",
@@ -2649,9 +2633,9 @@
       ]
     },
     {
-      "id": 63,
-      "start": 87.32,
-      "end": 88.64,
+      "id": 61,
+      "start": 69.96,
+      "end": 71.22,
       "text": "it is just 400",
       "word_ids": [
         "w216",
@@ -2661,9 +2645,9 @@
       ]
     },
     {
-      "id": 64,
-      "start": 88.64,
-      "end": 89.68,
+      "id": 62,
+      "start": 71.22,
+      "end": 72.3,
       "text": "kilometers thick.",
       "word_ids": [
         "w220",
@@ -2671,10 +2655,10 @@
       ]
     },
     {
-      "id": 65,
-      "start": 90.44,
-      "end": 92.46,
-      "text": "So, what's crazier—ice right",
+      "id": 63,
+      "start": 72.62,
+      "end": 74.24,
+      "text": "So, what's crazier\u2014ice right",
       "word_ids": [
         "w222",
         "w223",
@@ -2683,9 +2667,9 @@
       ]
     },
     {
-      "id": 66,
-      "start": 92.46,
-      "end": 93.28,
+      "id": 64,
+      "start": 74.24,
+      "end": 74.98,
       "text": "next to the Sun,",
       "word_ids": [
         "w226",
@@ -2695,10 +2679,10 @@
       ]
     },
     {
-      "id": 67,
-      "start": 93.28,
-      "end": 94.58,
-      "text": "or a double sunrise?",
+      "id": 65,
+      "start": 74.98,
+      "end": 76.18,
+      "text": "or a double SUNRISE?",
       "word_ids": [
         "w230",
         "w231",
@@ -2707,9 +2691,9 @@
       ]
     },
     {
-      "id": 68,
-      "start": 95.38,
-      "end": 96.76,
+      "id": 66,
+      "start": 76.7,
+      "end": 77.88,
       "text": "Comment ICE or SUNRISE!",
       "word_ids": [
         "w234",

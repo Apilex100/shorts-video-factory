@@ -1,39 +1,66 @@
 /**
- * Deterministic Three.js Mercury Explainer Scene (1080x1920 vertical 9:16).
+ * Deterministic Stylized Cartoon-3D / Kurzgesagt-Inspired Three.js Mercury Scene (1080x1920).
  *
- * Pure function of timeline time `t` and exact beat boundaries:
- *   1. Hook: 3D cratered Mercury zoom-in + north-pole cyan ping
- *   2. Temp Swing: Snappy orbital pan from solar-orange day across sharp terminator to cryo-cyan night
- *   3. Polar Ice: Tilt up and zoom to north pole crater ice glints
- *   4. Double Sunrise: Steady low-angle procedural jagged horizon view with giant Sun
- *      climbing high, pausing dead, plunging backward behind the ridge, and rising a second time
- *   5. Core Cutaway: Front-right 90° rocky shell wedge slides cleanly aside exposing the
- *      unobstructed, gleaming brushed metallic 85% iron cannonball core
- *   6. Outro: Wedge closes smoothly into dramatic half-orange / half-cyan rim-lit silhouette
+ * Pure function of timeline time `t` and beat timestamps:
+ *   1. Hook: Bouncy toon-3D Mercury pop-in, tangerine/mint split lighting, cartoon wobble on "glitch",
+ *      and sparkling north-pole ice crystal anchor projection
+ *   2. Temp Swing: Upbeat spin from sunny tangerine day side across terminator to icy mint-cyan night side
+ *   3. Polar Ice: Playful tilt-up and zoom into north pole cyan crater ice glints
+ *   4. Double Sunrise: Steady low-angle stylized bumpy cartoon crater horizon view where a huge
+ *      cheerful concentric Sun climbs high, freezes with a cartoon bounce, slides backward below
+ *      the ridge, and pops right back up a second time
+ *   5. Core Cutaway: Clean 90° front-right wedge slides out with spring overshoot revealing the
+ *      bright stylized metallic silver/blue-gray 85% iron cannonball core + white cartoon shine
+ *   6. Outro: Wedge snaps shut smoothly with a playful bounce & dual tangerine/cyan rim glow
  *
  * Strictly zero requestAnimationFrame, Date.now(), THREE.Clock, or Math.random().
  */
 import * as THREE from "three";
-import { clamp01, createSeededRandom, easeInOutCubic, easeOutCubic, lerp } from "./clock.js";
 import {
-  createIronCoreTextures,
-  createLensFlareStreakTexture,
-  createMercuryTextures,
+  clamp01,
+  createSeededRandom,
+  easeInOutCubic,
+  easeOutBack,
+  easeOutCubic,
+  lerp,
+  smoothstep,
+} from "./clock.js";
+import {
+  createCartoonSunTexture,
   createRadialGlowTexture,
-  createSolarTexture,
+  createShellCapTexture,
+  createSparkleTexture,
+  createToonGradientMap,
+  createToonIronCoreTexture,
+  createToonMercuryTexture,
 } from "./textures.js";
 
-function smoothstep(edge0, edge1, x) {
-  const t = clamp01((x - edge0) / Math.max(edge1 - edge0, 1e-6));
-  return t * t * (3 - 2 * t);
+/**
+ * Helper to create a spherical coordinate vector matching Three.js SphereGeometry azimuth:
+ *   x = -r * cos(phi) * sin(theta), y = r * cos(theta), z = r * sin(phi) * sin(theta)
+ */
+function spherePoint(r, phi, theta) {
+  const sinT = Math.sin(theta);
+  return new THREE.Vector3(-r * Math.cos(phi) * sinT, r * Math.cos(theta), r * Math.sin(phi) * sinT);
 }
 
 /**
- * Builds an annular flat cap mesh connecting innerR to outerR along a meridian plane
- * matching Three.js SphereGeometry azimuth convention:
- *   x = -r * cos(phi) * sin(theta), y = r * cos(theta), z = r * sin(phi) * sin(theta)
+ * Creates a thick cartoon inverted-hull outline mesh in deep cosmic indigo.
  */
-function createShellCutCap(innerR, outerR, phi, material, radialSegments = 64) {
+function createInkOutline(geometry, colorHex = 0x16133a, scaleFactor = 1.045) {
+  const mat = new THREE.MeshBasicMaterial({
+    color: colorHex,
+    side: THREE.BackSide,
+  });
+  const mesh = new THREE.Mesh(geometry, mat);
+  mesh.scale.setScalar(scaleFactor);
+  return mesh;
+}
+
+/**
+ * Builds an annular flat cap mesh connecting innerR to outerR along meridian `phi`.
+ */
+function createShellCutCap(innerR, outerR, phi, material, radialSegments = 48) {
   const positions = [];
   const uvs = [];
   const indices = [];
@@ -41,18 +68,10 @@ function createShellCutCap(innerR, outerR, phi, material, radialSegments = 64) {
   for (let i = 0; i <= radialSegments; i += 1) {
     const t = i / radialSegments;
     const theta = t * Math.PI;
-    const sinT = Math.sin(theta);
-    const cosT = Math.cos(theta);
+    const pIn = spherePoint(innerR, phi, theta);
+    const pOut = spherePoint(outerR, phi, theta);
 
-    const ix = -innerR * Math.cos(phi) * sinT;
-    const iy = innerR * cosT;
-    const iz = innerR * Math.sin(phi) * sinT;
-
-    const ox = -outerR * Math.cos(phi) * sinT;
-    const oy = outerR * cosT;
-    const oz = outerR * Math.sin(phi) * sinT;
-
-    positions.push(ix, iy, iz, ox, oy, oz);
+    positions.push(pIn.x, pIn.y, pIn.z, pOut.x, pOut.y, pOut.z);
     uvs.push(0, t, 1, t);
   }
 
@@ -73,31 +92,57 @@ function createShellCutCap(innerR, outerR, phi, material, radialSegments = 64) {
 }
 
 /**
- * Glowing curved thermal seam rib at radius r along meridian `phi`.
+ * Thick graphic cream/indigo outline seam arc along meridian `phi`.
  */
-function createThermalSeamArc(r, phi, colorHex, thickness = 0.024, segments = 64) {
+function createSeamArc(r, phi, colorHex, thickness = 0.022, segments = 48) {
   const pts = [];
   for (let i = 0; i <= segments; i += 1) {
-    const theta = (i / segments) * Math.PI;
-    const sinT = Math.sin(theta);
-    pts.push(new THREE.Vector3(-r * Math.cos(phi) * sinT, r * Math.cos(theta), r * Math.sin(phi) * sinT));
+    pts.push(spherePoint(r, phi, (i / segments) * Math.PI));
   }
   const curve = new THREE.CatmullRomCurve3(pts);
   const geo = new THREE.TubeGeometry(curve, segments, thickness, 8, false);
-  const mat = new THREE.MeshBasicMaterial({ color: colorHex });
-  return new THREE.Mesh(geo, mat);
+  return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: colorHex }));
 }
 
 /**
- * Builds a thick curved rocky outer shell sector with inner wall and flat cross-section caps.
+ * Creates a sculpted chunky 3D crater collar mesh oriented radially at (phi, theta).
+ */
+function create3DCraterCollar(surfaceR, phi, theta, radius, tube, mat, outlineMat) {
+  const group = new THREE.Group();
+  const pos = spherePoint(surfaceR - tube * 0.28, phi, theta);
+  const normal = pos.clone().normalize();
+  group.position.copy(pos);
+  group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
+
+  const torusGeo = new THREE.TorusGeometry(radius, tube, 10, 22);
+  torusGeo.scale(1, 1, 0.72);
+  const collar = new THREE.Mesh(torusGeo, mat);
+  group.add(collar);
+
+  const outGeo = new THREE.TorusGeometry(radius, tube * 1.38, 8, 22);
+  outGeo.scale(1, 1, 0.65);
+  const out = new THREE.Mesh(outGeo, outlineMat);
+  out.position.z = -tube * 0.15;
+  group.add(out);
+
+  return group;
+}
+
+/**
+ * Builds a thick curved rocky shell sector with colorful cartoon cross-section caps.
  */
 function createRockyShellSector(innerR, outerR, phiStart, phiLength, outerMat, innerMat, capMat) {
   const group = new THREE.Group();
-  const wSegs = Math.max(20, Math.round((phiLength / (Math.PI * 2)) * 96));
-  const hSegs = 64;
+  const wSegs = Math.max(20, Math.round((phiLength / (Math.PI * 2)) * 84));
+  const hSegs = 52;
 
   const outerGeo = new THREE.SphereGeometry(outerR, wSegs, hSegs, phiStart, phiLength, 0, Math.PI);
   group.add(new THREE.Mesh(outerGeo, outerMat));
+
+  // Chunky indigo cartoon silhouette outline on outer shell sector
+  const outlineGeo = new THREE.SphereGeometry(outerR * 1.042, wSegs, hSegs, phiStart, phiLength, 0, Math.PI);
+  const outlineMat = new THREE.MeshBasicMaterial({ color: 0x16133a, side: THREE.BackSide });
+  group.add(new THREE.Mesh(outlineGeo, outlineMat));
 
   const innerGeo = new THREE.SphereGeometry(innerR, wSegs, hSegs, phiStart, phiLength, 0, Math.PI);
   group.add(new THREE.Mesh(innerGeo, innerMat));
@@ -105,524 +150,523 @@ function createRockyShellSector(innerR, outerR, phiStart, phiLength, outerMat, i
   group.add(createShellCutCap(innerR, outerR, phiStart, capMat, hSegs));
   group.add(createShellCutCap(innerR, outerR, phiStart + phiLength, capMat, hSegs));
 
-  const seamA = createThermalSeamArc(innerR + 0.01, phiStart, 0xff5a1f, 0.024, hSegs);
-  const seamB = createThermalSeamArc(innerR + 0.01, phiStart + phiLength, 0xff5a1f, 0.024, hSegs);
-  const rimA = createThermalSeamArc(outerR + 0.006, phiStart, 0xf8fafc, 0.012, hSegs);
-  const rimB = createThermalSeamArc(outerR + 0.006, phiStart + phiLength, 0xf8fafc, 0.012, hSegs);
-  rimA.material.transparent = true;
-  rimA.material.opacity = 0.65;
-  rimB.material.transparent = true;
-  rimB.material.opacity = 0.65;
-  group.add(seamA, seamB, rimA, rimB);
+  // Bright playful coral-yellow inner rim & warm cream outer rim along cut edges
+  group.add(createSeamArc(innerR + 0.012, phiStart, 0xffd60a, 0.022, hSegs));
+  group.add(createSeamArc(innerR + 0.012, phiStart + phiLength, 0xffd60a, 0.022, hSegs));
+  group.add(createSeamArc(outerR + 0.008, phiStart, 0xfffdf7, 0.022, hSegs));
+  group.add(createSeamArc(outerR + 0.008, phiStart + phiLength, 0xfffdf7, 0.022, hSegs));
 
   return group;
 }
 
 /**
- * Generates deterministic starfield points across the deep-space background.
+ * Generates deterministic twinkling 4-point cartoon sparkles and pastel star dots.
  */
-function createStarfield(seed, count = 760, spread = 46, zBack = -15) {
-  const rand = createSeededRandom(seed);
-  const positions = new Float32Array(count * 3);
-  const colors = new Float32Array(count * 3);
-  const palette = [
-    new THREE.Color(0xf8fafc),
-    new THREE.Color(0xe2e8f0),
-    new THREE.Color(0xbae6fd),
-    new THREE.Color(0xfde68a),
-  ];
-
-  for (let i = 0; i < count; i += 1) {
-    positions[i * 3] = (rand() - 0.5) * spread;
-    positions[i * 3 + 1] = (rand() - 0.5) * spread * 1.6;
-    positions[i * 3 + 2] = zBack - rand() * 28;
-
-    const c = palette[Math.floor(rand() * palette.length)];
-    const bright = 0.45 + rand() * 0.55;
-    colors[i * 3] = c.r * bright;
-    colors[i * 3 + 1] = c.g * bright;
-    colors[i * 3 + 2] = c.b * bright;
-  }
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-
-  const mat = new THREE.PointsMaterial({
-    size: 0.14,
-    vertexColors: true,
-    transparent: true,
-    opacity: 0.9,
-    depthWrite: false,
-    sizeAttenuation: true,
-  });
-
-  return new THREE.Points(geo, mat);
-}
-
-/**
- * Builds the procedural sweeping cratered horizon plain & crisp distant jagged ridge for Beat 4.
- * Designed so the lower-middle foreground frames captions cleanly and the central saddle dips
- * low enough for the massive Sun to rise HIGH into black sky, plunge BEHIND the ridge, and rise again.
- */
-function createHorizonTerrain(seed, mercuryTextures) {
+function createCartoonStarfield(seed, sparkleTexList) {
   const rand = createSeededRandom(seed);
   const group = new THREE.Group();
 
-  // Sweeping foreground cratered basin (low & wide so no mound ever clips across the Sun)
-  const segX = 128;
-  const segZ = 72;
-  const width = 28;
-  const depth = 17;
-  const geo = new THREE.PlaneGeometry(width, depth, segX, segZ);
-  geo.rotateX(-Math.PI / 2);
+  // Soft round pastel bokeh star dots
+  const dotCount = 190;
+  const dotPos = new Float32Array(dotCount * 3);
+  const dotCol = new Float32Array(dotCount * 3);
+  const palette = [
+    new THREE.Color(0xfffdf7),
+    new THREE.Color(0xffd60a),
+    new THREE.Color(0x00f5d4),
+    new THREE.Color(0xc4b5fd),
+    new THREE.Color(0xff9eb5),
+  ];
 
-  const craters = [];
-  for (let i = 0; i < 20; i += 1) {
-    craters.push({
-      x: (rand() - 0.5) * 18,
-      z: -2.0 - rand() * 13.5,
-      r: 0.65 + rand() * 1.8,
-      d: 0.16 + rand() * 0.28,
+  for (let i = 0; i < dotCount; i += 1) {
+    dotPos[i * 3] = (rand() - 0.5) * 18;
+    dotPos[i * 3 + 1] = (rand() - 0.5) * 26;
+    dotPos[i * 3 + 2] = -7 - rand() * 18;
+    const c = palette[Math.floor(rand() * palette.length)];
+    dotCol[i * 3] = c.r;
+    dotCol[i * 3 + 1] = c.g;
+    dotCol[i * 3 + 2] = c.b;
+  }
+  const dotGeo = new THREE.BufferGeometry();
+  dotGeo.setAttribute("position", new THREE.BufferAttribute(dotPos, 3));
+  dotGeo.setAttribute("color", new THREE.BufferAttribute(dotCol, 3));
+  const dotMat = new THREE.PointsMaterial({
+    size: 0.14,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.85,
+    depthWrite: false,
+    sizeAttenuation: true,
+  });
+  group.add(new THREE.Points(dotGeo, dotMat));
+
+  // Hero twinkling 4-point sparkle sprites
+  const sparkles = [];
+  for (let i = 0; i < 34; i += 1) {
+    const tex = sparkleTexList[i % sparkleTexList.length];
+    const sp = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: tex,
+        transparent: true,
+        opacity: 0.9,
+        depthWrite: false,
+      }),
+    );
+    const x = (rand() - 0.5) * 11.5;
+    const y = (rand() - 0.5) * 17.5;
+    const z = -6.0 - rand() * 10.0;
+    sp.position.set(x, y, z);
+    const baseScale = 0.22 + rand() * 0.34;
+    sp.scale.setScalar(baseScale);
+    group.add(sp);
+    sparkles.push({
+      sprite: sp,
+      baseScale,
+      speed: 1.4 + rand() * 2.2,
+      phase: rand() * Math.PI * 2,
+      driftY: y,
+      driftAmp: 0.08 + rand() * 0.14,
     });
   }
 
-  const pos = geo.attributes.position;
+  // Tiny floating decorative space rings
+  const ringColors = [0x00f5d4, 0xffd60a, 0xff4d6d, 0xa78bfa];
+  const floatRings = [];
+  for (let i = 0; i < 8; i += 1) {
+    const rg = new THREE.Mesh(
+      new THREE.TorusGeometry(0.16 + rand() * 0.12, 0.032, 8, 24),
+      new THREE.MeshBasicMaterial({
+        color: ringColors[i % ringColors.length],
+        transparent: true,
+        opacity: 0.55,
+      }),
+    );
+    const rx = (i % 2 === 0 ? -1 : 1) * (2.3 + rand() * 2.0);
+    const ry = -4.2 + rand() * 8.6;
+    const rz = -5.5 - rand() * 5.0;
+    rg.position.set(rx, ry, rz);
+    group.add(rg);
+    floatRings.push({
+      mesh: rg,
+      baseY: ry,
+      phase: rand() * Math.PI * 2,
+      rotSpeed: (rand() > 0.5 ? 1 : -1) * (0.4 + rand() * 0.5),
+    });
+  }
+
+  return { group, sparkles, floatRings };
+}
+
+/**
+ * Creates a stylized thermal split Fresnel rim shell (tangerine left, electric mint-cyan right).
+ */
+function createCartoonRimShell(radius) {
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uIntensity: { value: 0.8 },
+      uWipeSplit: { value: 0.5 },
+      uWarmColor: { value: new THREE.Color(0xff7a00) },
+      uCoolColor: { value: new THREE.Color(0x00f5d4) },
+    },
+    vertexShader: `
+      varying vec3 vNormalWorld;
+      varying vec3 vViewPos;
+      varying vec3 vLocalPos;
+      void main() {
+        vLocalPos = normalize(position);
+        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        vViewPos = -mvPosition.xyz;
+        vNormalWorld = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * mvPosition;
+      }
+    `,
+    fragmentShader: `
+      uniform float uIntensity;
+      uniform float uWipeSplit;
+      uniform vec3 uWarmColor;
+      uniform vec3 uCoolColor;
+      varying vec3 vNormalWorld;
+      varying vec3 vViewPos;
+      varying vec3 vLocalPos;
+      void main() {
+        float fres = 1.0 - max(0.0, dot(normalize(vNormalWorld), normalize(vViewPos)));
+        float rim = smoothstep(0.45, 0.85, fres);
+        float sideMix = smoothstep(-0.22, 0.22, vNormalWorld.x + (0.5 - uWipeSplit) * 1.4);
+        vec3 col = mix(uWarmColor, uCoolColor, sideMix);
+        gl_FragColor = vec4(col, rim * uIntensity);
+      }
+    `,
+  });
+  return new THREE.Mesh(new THREE.SphereGeometry(radius, 64, 48), mat);
+}
+
+/**
+ * Builds the vibrant stylized cartoon-3D crater horizon landscape for Beat 4 (Double Sunrise).
+ */
+function createCartoonHorizonTerrain(seed, gradientMap) {
+  const rand = createSeededRandom(seed);
+  const group = new THREE.Group();
+
+  // Foreground smooth rounded indigo-plum crater basin
+  const fgGeo = new THREE.PlaneGeometry(30, 16, 72, 42);
+  fgGeo.rotateX(-Math.PI / 2);
+
+  const craters = [
+    { x: -2.4, z: -5.2, r: 1.5, d: 0.34 },
+    { x: 1.8, z: -6.8, r: 1.8, d: 0.40 },
+    { x: -0.6, z: -9.5, r: 1.2, d: 0.24 },
+    { x: -4.2, z: -10.5, r: 2.1, d: 0.45 },
+    { x: 3.6, z: -11.0, r: 1.9, d: 0.38 },
+  ];
+
+  const pos = fgGeo.attributes.position;
   for (let i = 0; i < pos.count; i += 1) {
     const x = pos.getX(i);
-    const zLocal = pos.getZ(i);
-    const z = zLocal - 9.0; // spans roughly -17.5 .. -0.5
+    const z = pos.getZ(i) - 8.5;
     pos.setZ(i, z);
 
-    const micro =
-      Math.sin(x * 0.72 + z * 0.35) * 0.14 +
-      Math.cos(x * 1.75 - z * 0.85) * 0.09 +
-      Math.sin(x * 3.8 + z * 1.9) * 0.04;
+    const hills =
+      Math.sin(x * 0.42 + z * 0.22) * 0.28 +
+      Math.cos(x * 0.9 - z * 0.35) * 0.14;
+    const edgeLift = smoothstep(2.0, 9.5, Math.abs(x)) * 1.15;
+    let y = -2.25 + edgeLift * smoothstep(-2.0, -13.0, z) + hills;
 
-    // Gentle upward slope only far back & toward left/right valley walls
-    const edgeLift = smoothstep(2.2, 8.5, Math.abs(x)) * 0.75;
-    let y = -2.35 + edgeLift * smoothstep(-3.0, -14.0, z) + micro;
-
-    // Stamp realistic shallow basins
     for (let k = 0; k < craters.length; k += 1) {
       const c = craters[k];
-      const dx = x - c.x;
-      const dz = z - c.z;
-      const dist = Math.sqrt(dx * dx + dz * dz) / c.r;
-      if (dist < 0.82) {
-        y -= c.d * (1 - (dist / 0.82) * (dist / 0.82));
-      } else if (dist < 1.2) {
-        y += c.d * 0.38 * Math.sin(((dist - 0.82) / 0.38) * Math.PI);
+      const dist = Math.hypot(x - c.x, z - c.z) / c.r;
+      if (dist < 0.8) {
+        y -= c.d * (1 - (dist / 0.8) * (dist / 0.8));
+      } else if (dist < 1.22) {
+        y += c.d * 0.48 * Math.sin(((dist - 0.8) / 0.42) * Math.PI);
       }
     }
-
-    // Taper smoothly down at far edge behind the mountain skyline so there is zero flat horizon line
-    if (z < -15.5) {
-      y -= smoothstep(-15.5, -17.5, z) * 1.1;
+    if (z < -14.8) {
+      y -= smoothstep(-14.8, -16.5, z) * 1.2;
     }
-
     pos.setY(i, y);
   }
-  geo.computeVertexNormals();
+  fgGeo.computeVertexNormals();
 
-  const terrainMat = new THREE.MeshStandardMaterial({
-    map: mercuryTextures.albedoMap,
-    bumpMap: mercuryTextures.bumpMap,
-    bumpScale: 0.12,
-    roughness: 0.94,
-    metalness: 0.08,
-    color: 0x3b4252,
+  const fgMat = new THREE.MeshToonMaterial({
+    color: 0x5c4b8a,
+    gradientMap,
   });
-  group.add(new THREE.Mesh(geo, terrainMat));
+  group.add(new THREE.Mesh(fgGeo, fgMat));
 
-  // High-resolution jagged distant crater skyline ridge at z = -18.5
-  const rimPts = 160;
-  const rimShape = new THREE.Shape();
-  rimShape.moveTo(-18, -8);
-  for (let i = 0; i <= rimPts; i += 1) {
-    const t = i / rimPts;
-    const x = -18 + t * 36;
-    const saddle = smoothstep(0.8, 5.2, Math.abs(x)) * 2.15;
-    const crags =
-      Math.abs(Math.sin(x * 0.78 + 0.35)) * 0.36 +
-      Math.sin(x * 1.9 - 0.4) * 0.22 +
-      Math.cos(x * 4.3 + 0.9) * 0.11 +
-      Math.sin(x * 8.9 - 0.7) * 0.05;
-    const y = -0.95 + saddle + crags * (0.55 + 0.45 * Math.min(1, Math.abs(x) / 6));
-    rimShape.lineTo(x, y);
+  // Decorative chunky rounded cartoon boulders on left & right foreground ridges
+  const rockMat = new THREE.MeshToonMaterial({ color: 0x7a65ad, gradientMap });
+  const rockOutMat = new THREE.MeshBasicMaterial({ color: 0x16133a, side: THREE.BackSide });
+  const boulders = [
+    { x: -3.2, y: -2.05, z: -6.8, s: 0.48 },
+    { x: -2.55, y: -2.18, z: -6.3, s: 0.28 },
+    { x: 2.65, y: -2.05, z: -7.5, s: 0.56 },
+    { x: 3.35, y: -2.15, z: -8.2, s: 0.34 },
+    { x: -1.8, y: -2.28, z: -4.8, s: 0.22 },
+  ];
+  for (let i = 0; i < boulders.length; i += 1) {
+    const b = boulders[i];
+    const geo = new THREE.DodecahedronGeometry(b.s, 1);
+    geo.scale(1.18, 0.72, 0.95);
+    const mesh = new THREE.Mesh(geo, rockMat);
+    mesh.position.set(b.x, b.y, b.z);
+    mesh.rotation.set(rand() * 0.5, rand() * Math.PI, rand() * 0.4);
+    const out = new THREE.Mesh(geo, rockOutMat);
+    out.scale.setScalar(1.09);
+    mesh.add(out);
+    group.add(mesh);
   }
-  rimShape.lineTo(18, -8);
-  rimShape.closePath();
 
-  const rimMat = new THREE.MeshStandardMaterial({
-    color: 0x090c14,
-    roughness: 0.98,
-    metalness: 0.05,
-    emissive: 0x1a0c06,
-    emissiveIntensity: 0.22,
-  });
-  const rimMesh = new THREE.Mesh(new THREE.ShapeGeometry(rimShape), rimMat);
-  rimMesh.position.set(0, -0.72, -18.5);
-  group.add(rimMesh);
-
-  // Subtle rim-lit midground crater silhouettes for depth layering
-  const rockMat = new THREE.MeshStandardMaterial({
-    color: 0x2b3240,
-    bumpMap: mercuryTextures.bumpMap,
-    bumpScale: 0.08,
-    roughness: 0.94,
-    metalness: 0.08,
-    flatShading: true,
-  });
-  for (let b = 0; b < 12; b += 1) {
-    const rockR = 0.16 + rand() * 0.32;
-    const rockGeo = new THREE.DodecahedronGeometry(rockR, 1);
-    const rPos = rockGeo.attributes.position;
-    for (let v = 0; v < rPos.count; v += 1) {
-      const s = 0.75 + rand() * 0.42;
-      rPos.setXYZ(v, rPos.getX(v) * s, rPos.getY(v) * s * 0.6, rPos.getZ(v) * s);
-    }
-    rockGeo.computeVertexNormals();
-    const rock = new THREE.Mesh(rockGeo, rockMat);
-    const side = b % 2 === 0 ? -1 : 1;
-    rock.position.set(side * (1.5 + rand() * 3.8), -2.32 + rand() * 0.18, -4.0 - rand() * 7.5);
-    rock.rotation.set(rand() * 3, rand() * 3, rand() * 3);
-    group.add(rock);
+  // Midground scalloped cartoon mountain ridge with crisp sunny tangerine top rim
+  const midPts = 96;
+  const midShape = new THREE.Shape();
+  midShape.moveTo(-16, -7);
+  for (let i = 0; i <= midPts; i += 1) {
+    const x = -16 + (i / midPts) * 32;
+    const saddle = smoothstep(0.9, 5.8, Math.abs(x)) * 2.05;
+    const bumps =
+      Math.abs(Math.sin(x * 0.62 + 0.5)) * 0.42 +
+      Math.sin(x * 1.45 - 0.3) * 0.18 +
+      Math.cos(x * 2.6 + 0.8) * 0.08;
+    const y = -1.65 + saddle + bumps;
+    midShape.lineTo(x, y);
   }
+  midShape.lineTo(16, -7);
+  midShape.closePath();
+
+  const midGeo = new THREE.ShapeGeometry(midShape);
+  const midMesh = new THREE.Mesh(midGeo, new THREE.MeshBasicMaterial({ color: 0x3b2f6c }));
+  midMesh.position.set(0, 0, -15.5);
+  group.add(midMesh);
+
+  // Far silhouette ridge dipping cleanly in center so Sun hides completely behind it!
+  const farPts = 110;
+  const farShape = new THREE.Shape();
+  farShape.moveTo(-18, -8);
+  const rimPts3D = [];
+  for (let i = 0; i <= farPts; i += 1) {
+    const x = -18 + (i / farPts) * 36;
+    const saddle = smoothstep(1.1, 6.2, Math.abs(x)) * 2.35;
+    const bumps =
+      Math.abs(Math.sin(x * 0.72 + 0.2)) * 0.34 +
+      Math.sin(x * 1.7 - 0.6) * 0.16;
+    const y = -0.82 + saddle + bumps;
+    farShape.lineTo(x, y);
+    rimPts3D.push(new THREE.Vector3(x, y + 0.03, -17.3));
+  }
+  farShape.lineTo(18, -8);
+  farShape.closePath();
+
+  const farMesh = new THREE.Mesh(
+    new THREE.ShapeGeometry(farShape),
+    new THREE.MeshBasicMaterial({ color: 0x2a2155 }),
+  );
+  farMesh.position.set(0, 0, -17.4);
+  group.add(farMesh);
+
+  // Crisp glowing tangerine-yellow horizon rim outline tracing the crater ridge
+  const rimCurve = new THREE.CatmullRomCurve3(rimPts3D);
+  const rimTube = new THREE.Mesh(
+    new THREE.TubeGeometry(rimCurve, 100, 0.075, 6, false),
+    new THREE.MeshBasicMaterial({ color: 0xffa94d }),
+  );
+  group.add(rimTube);
 
   return group;
-}
-
-/**
- * Dual-tone atmospheric Fresnel rim shell (solar orange on day side, cryo cyan on shadow side).
- */
-function createThermalRimShell(radius) {
-  const geo = new THREE.SphereGeometry(radius, 72, 48);
-  const mat = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    uniforms: {
-      uSunDir: { value: new THREE.Vector3(-1, 0.25, 0.35).normalize() },
-      uHotColor: { value: new THREE.Color(0xff5a1f) },
-      uColdColor: { value: new THREE.Color(0x22d3ee) },
-      uIntensity: { value: 0.85 },
-      uHotBias: { value: 0.5 },
-    },
-    vertexShader: /* glsl */ `
-      varying vec3 vNormalWorld;
-      varying vec3 vViewDirWorld;
-      void main() {
-        vec4 worldPos = modelMatrix * vec4(position, 1.0);
-        vNormalWorld = normalize(mat3(modelMatrix) * normal);
-        vViewDirWorld = normalize(cameraPosition - worldPos.xyz);
-        gl_Position = projectionMatrix * viewMatrix * worldPos;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform vec3 uSunDir;
-      uniform vec3 uHotColor;
-      uniform vec3 uColdColor;
-      uniform float uIntensity;
-      uniform float uHotBias;
-      varying vec3 vNormalWorld;
-      varying vec3 vViewDirWorld;
-      void main() {
-        float ndv = clamp(dot(normalize(vNormalWorld), normalize(vViewDirWorld)), 0.0, 1.0);
-        float rim = pow(max(1.0 - ndv, 0.0), 2.55);
-        float sunSide = clamp(dot(normalize(vNormalWorld), normalize(uSunDir)) * 0.5 + 0.5, 0.0, 1.0);
-        float mixAmt = smoothstep(0.32, 0.68, sunSide + (uHotBias - 0.5) * 0.6);
-        vec3 col = mix(uColdColor, uHotColor, mixAmt);
-        gl_FragColor = vec4(col * rim * uIntensity, rim * uIntensity * 0.9);
-      }
-    `,
-  });
-  return new THREE.Mesh(geo, mat);
-}
-
-/**
- * Subtle thermal surface wash across the day/night terminator.
- */
-function createThermalWashShell(radius) {
-  const geo = new THREE.SphereGeometry(radius, 72, 48);
-  const mat = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    uniforms: {
-      uSunDir: { value: new THREE.Vector3(-1, 0.15, 0.25).normalize() },
-      uHotColor: { value: new THREE.Color(0xff5a1f) },
-      uColdColor: { value: new THREE.Color(0x22d3ee) },
-      uOpacity: { value: 0.0 },
-    },
-    vertexShader: /* glsl */ `
-      varying vec3 vNormalWorld;
-      void main() {
-        vNormalWorld = normalize(mat3(modelMatrix) * normal);
-        gl_Position = projectionMatrix * modelMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform vec3 uSunDir;
-      uniform vec3 uHotColor;
-      uniform vec3 uColdColor;
-      uniform float uOpacity;
-      varying vec3 vNormalWorld;
-      void main() {
-        float d = dot(normalize(vNormalWorld), normalize(uSunDir));
-        float hotMask = smoothstep(-0.08, 0.45, d);
-        float coldMask = smoothstep(0.08, -0.45, d);
-        vec3 col = uHotColor * hotMask * 0.8 + uColdColor * coldMask * 0.68;
-        float alpha = uOpacity * clamp(hotMask + coldMask, 0.0, 1.0);
-        gl_FragColor = vec4(col, alpha);
-      }
-    `,
-  });
-  return new THREE.Mesh(geo, mat);
 }
 
 export function createMercuryScene(canvas, { width = 1080, height = 1920, seed = 2026 } = {}) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
-    alpha: false,
-    preserveDrawingBuffer: true,
+    alpha: true,
     powerPreference: "high-performance",
+    preserveDrawingBuffer: true,
   });
   renderer.setPixelRatio(1);
   renderer.setSize(width, height, false);
-  renderer.setClearColor(0x05070b, 1);
+  renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMapping = THREE.NoToneMapping;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x05070b);
 
-  const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 120);
+  const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
+  // Shift viewport right by +40px so world origin projects dead-center inside 9:16 safe zone (x=500px)!
+  camera.setViewOffset(width, height, 40, 0, width, height);
+  camera.position.set(0, 0, 8.8);
+  camera.lookAt(0, 0, 0);
 
-  // Offline procedural textures
-  const mercuryTex = createMercuryTextures(1024, 512, seed + 17);
-  const ironTex = createIronCoreTextures(512, seed + 109);
-  const solarTex = createSolarTexture(512, seed + 777);
-  const orangeGlowTex = createRadialGlowTexture(512, "#FF5A1F", "#FF8A3D99");
-  const whiteSunGlowTex = createRadialGlowTexture(512, "#FFF7ED", "#FFB830AA");
-  const cyanGlowTex = createRadialGlowTexture(256, "#22D3EE", "#22D3EE88");
-  const flareStreakTex = createLensFlareStreakTexture(512, 128, "#FF8A3D");
+  // Procedural offline assets
+  const toonGrad4 = createToonGradientMap([84, 152, 212, 255]);
+  const toonGrad3 = createToonGradientMap([96, 178, 255]);
+  const mercuryTex = createToonMercuryTexture(seed);
+  const ironTex = createToonIronCoreTexture(seed + 77);
+  const shellCapTex = createShellCapTexture();
+  const sunTex = createCartoonSunTexture();
 
-  const stars = createStarfield(seed + 55, 760, 46, -15);
-  scene.add(stars);
+  const orangeGlowTex = createRadialGlowTexture(
+    "rgba(255, 169, 77, 0.92)",
+    "rgba(255, 122, 0, 0.42)",
+    "rgba(255, 122, 0, 0)",
+  );
+  const cyanGlowTex = createRadialGlowTexture(
+    "rgba(167, 243, 236, 0.95)",
+    "rgba(0, 245, 212, 0.44)",
+    "rgba(0, 245, 212, 0)",
+  );
+  const yellowGlowTex = createRadialGlowTexture(
+    "rgba(255, 243, 176, 0.95)",
+    "rgba(255, 214, 10, 0.45)",
+    "rgba(255, 122, 0, 0)",
+  );
+
+  const sparkleTextures = [
+    createSparkleTexture("#FFFDF7"),
+    createSparkleTexture("#FFD60A"),
+    createSparkleTexture("#00F5D4"),
+    createSparkleTexture("#FF4D6D"),
+  ];
+
+  // Twinkling cosmic starfield + floating pastel rings
+  const starfield = createCartoonStarfield(seed + 101, sparkleTextures);
+  scene.add(starfield.group);
 
   // =========================================================
-  // GROUP A: ORBITAL HERO MERCURY (Beats 1, 2, 3, 5, 6)
+  // GROUP A: ORBIT / HERO TOON-3D MERCURY (Beats 1, 2, 3, 5, 6)
   // =========================================================
   const orbitGroup = new THREE.Group();
   scene.add(orbitGroup);
 
-  const orbitAmbient = new THREE.AmbientLight(0x1e293b, 0.62);
-  orbitGroup.add(orbitAmbient);
+  const ambientLight = new THREE.AmbientLight(0xd8ccf5, 1.05);
+  orbitGroup.add(ambientLight);
 
-  const solarLight = new THREE.DirectionalLight(0xff8447, 3.8);
-  solarLight.position.set(-7, 2.2, 4.5);
+  const solarLight = new THREE.DirectionalLight(0xffb36b, 2.25);
+  solarLight.position.set(-7.5, 2.8, 5.2);
   orbitGroup.add(solarLight);
 
-  const cryoLight = new THREE.DirectionalLight(0x22d3ee, 2.25);
-  cryoLight.position.set(7.5, 0.8, 1.5);
+  const cryoLight = new THREE.DirectionalLight(0x5efce8, 1.65);
+  cryoLight.position.set(7.5, 1.0, 2.8);
   orbitGroup.add(cryoLight);
 
-  const topRimLight = new THREE.DirectionalLight(0xf8fafc, 1.35);
-  topRimLight.position.set(1.2, 6.5, 6.0);
-  orbitGroup.add(topRimLight);
+  const topKeyLight = new THREE.DirectionalLight(0xfffdf7, 0.85);
+  topKeyLight.position.set(0.5, 6.5, 6.5);
+  orbitGroup.add(topKeyLight);
 
-  // Dedicated front metallic studio key light for the exposed iron core cannonball in Beat 5
-  const coreKeyLight = new THREE.PointLight(0xf8fafc, 0, 18, 1.2);
-  coreKeyLight.position.set(2.4, 2.2, 5.2);
-  orbitGroup.add(coreKeyLight);
-
-  const R = 1.56;
+  const R = 1.62;
   const CORE_R = R * 0.85; // Exact 85% radius!
 
   const planetPivot = new THREE.Group();
   orbitGroup.add(planetPivot);
 
-  const mercuryMat = new THREE.MeshStandardMaterial({
-    map: mercuryTex.albedoMap,
-    bumpMap: mercuryTex.bumpMap,
-    bumpScale: 0.11,
-    roughnessMap: mercuryTex.roughnessMap,
-    roughness: 0.92,
-    metalness: 0.08,
+  const mercuryToonMat = new THREE.MeshToonMaterial({
+    map: mercuryTex,
+    gradientMap: toonGrad4,
   });
 
-  const wholeSphere = new THREE.Mesh(new THREE.SphereGeometry(R, 96, 64), mercuryMat);
-  planetPivot.add(wholeSphere);
+  // Whole hero sphere + crisp indigo ink outline
+  const wholeGroup = new THREE.Group();
+  const wholeSphereGeo = new THREE.SphereGeometry(R, 72, 54);
+  wholeGroup.add(new THREE.Mesh(wholeSphereGeo, mercuryToonMat));
+  wholeGroup.add(createInkOutline(wholeSphereGeo, 0x16133a, 1.044));
 
-  // Cutaway assembly (Beat 5):
-  //   Front-right 90° cavity spans phi = 0.50π (+Z front) -> 1.00π (+X right).
-  //   So mainShell (270°) covers back/left/front-left, showing flat cut edges cleanly
-  //   right at phi = 0.50π (front) and phi = 1.00π (+X right equator!).
+  planetPivot.add(wholeGroup);
+
+  // =========================================================
+  // CUTAWAY ASSEMBLY (Beat 5: 85% Iron Cannonball + 400 km Shell)
+  // Front-right 90° cavity spans phi = 0.48π (+Z front) .. 1.00π (+X right).
+  // =========================================================
   const cutawayGroup = new THREE.Group();
   cutawayGroup.visible = false;
   planetPivot.add(cutawayGroup);
 
-  const ironCoreMat = new THREE.MeshStandardMaterial({
-    map: ironTex.albedoMap,
-    color: 0xdbe4ee,
-    roughness: 0.36,
-    metalness: 0.72,
-    emissive: 0x334155,
-    emissiveIntensity: 0.42,
+  const ironCoreGeo = new THREE.SphereGeometry(CORE_R, 64, 48);
+  const ironCoreMat = new THREE.MeshToonMaterial({
+    map: ironTex,
+    gradientMap: toonGrad4,
   });
-  const ironCoreMesh = new THREE.Mesh(new THREE.SphereGeometry(CORE_R, 72, 56), ironCoreMat);
+  const ironCoreMesh = new THREE.Mesh(ironCoreGeo, ironCoreMat);
   cutawayGroup.add(ironCoreMesh);
+  cutawayGroup.add(createInkOutline(ironCoreGeo, 0x16133a, 1.036));
 
-  // Crisp subtle brushed-iron meridian/equator highlights so spherical volume pops on mobile
+  // Playful white cartoon shiny crescent specular highlight on the exposed cannonball core!
+  const shineCurve = new THREE.Mesh(
+    new THREE.SphereGeometry(CORE_R + 0.014, 24, 16, Math.PI * 0.62, Math.PI * 0.16, Math.PI * 0.24, Math.PI * 0.14),
+    new THREE.MeshBasicMaterial({ color: 0xfffdf7, transparent: true, opacity: 0.90 }),
+  );
+  cutawayGroup.add(shineCurve);
+
+  const shineDot = new THREE.Mesh(
+    new THREE.SphereGeometry(0.085, 16, 16),
+    new THREE.MeshBasicMaterial({ color: 0xfffdf7, transparent: true, opacity: 0.92 }),
+  );
+  shineDot.position.copy(spherePoint(CORE_R + 0.01, Math.PI * 0.66, Math.PI * 0.44));
+  shineDot.scale.set(1.0, 1.0, 0.35);
+  shineDot.lookAt(0, 0, 0);
+  cutawayGroup.add(shineDot);
+
+  // Thin equator graphic belt ring on core for immediate spherical scale read
   const coreEqBand = new THREE.Mesh(
-    new THREE.TorusGeometry(CORE_R + 0.008, 0.015, 12, 96),
-    new THREE.MeshBasicMaterial({ color: 0xf1f5f9, transparent: true, opacity: 0.36 }),
+    new THREE.TorusGeometry(CORE_R + 0.008, 0.018, 8, 72),
+    new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.45 }),
   );
   coreEqBand.rotation.x = Math.PI / 2;
   cutawayGroup.add(coreEqBand);
 
-  const shellInnerMat = new THREE.MeshStandardMaterial({
-    color: 0x451f12,
-    emissive: 0xff5a1f,
-    emissiveIntensity: 0.48,
-    roughness: 0.85,
-    metalness: 0.15,
+  const shellInnerMat = new THREE.MeshBasicMaterial({
+    color: 0xff4d6d,
     side: THREE.BackSide,
   });
-  const shellCapMat = new THREE.MeshStandardMaterial({
-    color: 0x64748b,
-    emissive: 0x1e293b,
-    emissiveIntensity: 0.45,
-    roughness: 0.75,
-    metalness: 0.25,
+  const shellCapMat = new THREE.MeshBasicMaterial({
+    map: shellCapTex,
     side: THREE.DoubleSide,
   });
 
-  // Cutout is front-right quadrant: phi = 0.48π (+Z) .. 1.00π (+X)
   const WEDGE_START = Math.PI * 0.48;
   const WEDGE_LEN = Math.PI * 0.52;
   const mainShell = createRockyShellSector(
-    CORE_R + 0.018,
+    CORE_R + 0.02,
     R,
     WEDGE_START + WEDGE_LEN,
     Math.PI * 2 - WEDGE_LEN,
-    mercuryMat,
+    mercuryToonMat,
     shellInnerMat,
     shellCapMat,
   );
-  cutawayGroup.add(mainShell);
-
   const wedgeShell = createRockyShellSector(
-    CORE_R + 0.018,
+    CORE_R + 0.02,
     R,
     WEDGE_START,
     WEDGE_LEN,
-    mercuryMat,
+    mercuryToonMat,
     shellInnerMat,
     shellCapMat,
   );
+
+  cutawayGroup.add(mainShell);
   cutawayGroup.add(wedgeShell);
 
-  // Thermal Fresnel rim & subtle day/night wash shells
-  const rimShell = createThermalRimShell(R * 1.036);
+  // Stylized dual-color rim halo & floating back glows
+  const rimShell = createCartoonRimShell(R * 1.07);
   orbitGroup.add(rimShell);
-
-  const thermalWash = createThermalWashShell(R * 1.012);
-  orbitGroup.add(thermalWash);
 
   const heroOrangeHalo = new THREE.Sprite(
     new THREE.SpriteMaterial({
       map: orangeGlowTex,
       transparent: true,
-      opacity: 0.36,
+      opacity: 0.55,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     }),
   );
-  heroOrangeHalo.position.set(-1.45, 0.15, -2.5);
-  heroOrangeHalo.scale.set(6.2, 6.2, 1);
+  heroOrangeHalo.position.set(-1.55, 0.15, -2.5);
+  heroOrangeHalo.scale.set(6.4, 6.4, 1);
   orbitGroup.add(heroOrangeHalo);
 
   const heroCyanHalo = new THREE.Sprite(
     new THREE.SpriteMaterial({
       map: cyanGlowTex,
       transparent: true,
-      opacity: 0.40,
+      opacity: 0.55,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     }),
   );
-  heroCyanHalo.position.set(1.45, 0.2, -2.5);
-  heroCyanHalo.scale.set(5.6, 5.6, 1);
+  heroCyanHalo.position.set(1.55, 0.25, -2.5);
+  heroCyanHalo.scale.set(5.8, 5.8, 1);
   orbitGroup.add(heroCyanHalo);
 
-  // North-pole frozen water-ice glow beacon + subtle expanding cyan ping rings
+  // North-pole glowing icy mint sparkle glints (visible on tilt-up & Beat 1)
   const poleIceGroup = new THREE.Group();
-  poleIceGroup.position.set(0, R + 0.025, 0);
+  poleIceGroup.position.set(0, R + 0.04, 0);
   orbitGroup.add(poleIceGroup);
 
-  const poleGlowSprite = new THREE.Sprite(
+  const poleGlow = new THREE.Sprite(
     new THREE.SpriteMaterial({
       map: cyanGlowTex,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.9,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     }),
   );
-  poleGlowSprite.scale.set(0.95, 0.65, 1);
-  poleIceGroup.add(poleGlowSprite);
+  poleGlow.scale.set(1.3, 0.9, 1);
+  poleIceGroup.add(poleGlow);
 
-  const poleDot = new THREE.Mesh(
-    new THREE.SphereGeometry(0.065, 16, 16),
-    new THREE.MeshBasicMaterial({ color: 0xa5f3fc, transparent: true }),
+  const poleRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.18, 0.25, 36),
+    new THREE.MeshBasicMaterial({
+      color: 0x00f5d4,
+      transparent: true,
+      opacity: 0.9,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    }),
   );
-  poleIceGroup.add(poleDot);
-
-  const pingRings = [];
-  for (let i = 0; i < 2; i += 1) {
-    const pr = new THREE.Mesh(
-      new THREE.RingGeometry(0.16, 0.20, 48),
-      new THREE.MeshBasicMaterial({
-        color: 0x22d3ee,
-        transparent: true,
-        opacity: 0.72,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-      }),
-    );
-    pr.rotation.x = -Math.PI / 2;
-    poleIceGroup.add(pr);
-    pingRings.push(pr);
-  }
-
-  // Subtle glowing ice glints tucked right inside north polar crater shadows (no cartoon ovals!)
-  const polarIceSpecs = [
-    { ang: 0.4, r: 0.24, s: 0.22 },
-    { ang: 1.9, r: 0.20, s: 0.18 },
-    { ang: 3.3, r: 0.26, s: 0.20 },
-    { ang: 4.8, r: 0.22, s: 0.17 },
-  ];
-  const polarPatches = new THREE.Group();
-  for (let i = 0; i < polarIceSpecs.length; i += 1) {
-    const sp = polarIceSpecs[i];
-    const glint = new THREE.Sprite(
-      new THREE.SpriteMaterial({
-        map: cyanGlowTex,
-        transparent: true,
-        opacity: 0.82,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      }),
-    );
-    glint.position.set(Math.cos(sp.ang) * sp.r, R - 0.01, Math.sin(sp.ang) * sp.r);
-    glint.scale.set(sp.s * 2.1, sp.s * 1.15, 1);
-    polarPatches.add(glint);
-  }
-  orbitGroup.add(polarPatches);
+  poleRing.rotation.x = -Math.PI / 2;
+  poleIceGroup.add(poleRing);
 
   // =========================================================
   // GROUP B: DOUBLE SUNRISE HORIZON VIEW (Beat 4)
@@ -631,71 +675,71 @@ export function createMercuryScene(canvas, { width = 1080, height = 1920, seed =
   horizonGroup.visible = false;
   scene.add(horizonGroup);
 
-  const horizonTerrain = createHorizonTerrain(seed + 404, mercuryTex);
+  const horizonTerrain = createCartoonHorizonTerrain(seed + 404, toonGrad3);
   horizonGroup.add(horizonTerrain);
 
-  const horizonSunLight = new THREE.DirectionalLight(0xff6b2b, 3.8);
-  horizonSunLight.position.set(0, 2.5, -14);
-  horizonGroup.add(horizonSunLight);
+  const horizonAmbient = new THREE.AmbientLight(0xb8a8ea, 1.05);
+  horizonGroup.add(horizonAmbient);
 
-  const horizonFill = new THREE.AmbientLight(0x0f172a, 0.48);
-  horizonGroup.add(horizonFill);
+  const horizonSunDir = new THREE.DirectionalLight(0xffa94d, 2.2);
+  horizonSunDir.position.set(0, 2.8, -12);
+  horizonGroup.add(horizonSunDir);
 
-  const horizonRimBack = new THREE.PointLight(0xff5a1f, 38, 34, 1.4);
-  horizonRimBack.position.set(0, 0.6, -15);
-  horizonGroup.add(horizonRimBack);
-
+  // Cheerful giant stylized cartoon Sun behind the jagged ridge (z = -21)
   const sunGroup = new THREE.Group();
   horizonGroup.add(sunGroup);
 
-  const sunMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(2.15, 64, 48),
-    new THREE.MeshBasicMaterial({ map: solarTex, color: 0xffffff }),
-  );
-  sunGroup.add(sunMesh);
-
-  const sunOuterCorona = new THREE.Sprite(
+  const sunDisc = new THREE.Sprite(
     new THREE.SpriteMaterial({
-      map: orangeGlowTex,
+      map: sunTex,
       transparent: true,
-      opacity: 0.90,
+      depthWrite: false,
+    }),
+  );
+  sunDisc.scale.set(4.5, 4.5, 1);
+  sunGroup.add(sunDisc);
+
+  const sunAura = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: yellowGlowTex,
+      transparent: true,
+      opacity: 0.65,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     }),
   );
-  sunOuterCorona.scale.set(10.8, 10.8, 1);
-  sunOuterCorona.position.z = -2.4;
-  sunGroup.add(sunOuterCorona);
+  sunAura.position.z = -0.3;
+  sunAura.scale.set(11.5, 11.5, 1);
+  sunGroup.add(sunAura);
 
-  const sunInnerCorona = new THREE.Sprite(
-    new THREE.SpriteMaterial({
-      map: whiteSunGlowTex,
-      transparent: true,
-      opacity: 0.36,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    }),
-  );
-  sunInnerCorona.scale.set(6.2, 6.2, 1);
-  sunInnerCorona.position.z = 2.45;
-  sunGroup.add(sunInnerCorona);
+  // Stylized concentric animated light rings radiating from the cartoon Sun!
+  const sunRings = [];
+  const sunRingSpecs = [
+    { inner: 2.38, outer: 2.52, color: 0xffd60a, opacity: 0.55 },
+    { inner: 2.95, outer: 3.12, color: 0xff7a00, opacity: 0.40 },
+    { inner: 3.60, outer: 3.74, color: 0xffd60a, opacity: 0.26 },
+  ];
+  for (let i = 0; i < sunRingSpecs.length; i += 1) {
+    const sr = sunRingSpecs[i];
+    const m = new THREE.Mesh(
+      new THREE.RingGeometry(sr.inner, sr.outer, 64),
+      new THREE.MeshBasicMaterial({
+        color: sr.color,
+        transparent: true,
+        opacity: sr.opacity,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
+    );
+    m.position.z = -0.15;
+    sunGroup.add(m);
+    sunRings.push({ mesh: m, baseOpacity: sr.opacity, phase: i * 1.15 });
+  }
 
-  const lensFlareStreak = new THREE.Sprite(
-    new THREE.SpriteMaterial({
-      map: flareStreakTex,
-      transparent: true,
-      opacity: 0.0,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    }),
-  );
-  lensFlareStreak.scale.set(13.5, 1.45, 1);
-  lensFlareStreak.position.z = 2.65;
-  sunGroup.add(lensFlareStreak);
-
+  // Reusable projection helper
   const tmpVec = new THREE.Vector3();
-  function projectToPx(worldVec) {
-    tmpVec.copy(worldVec).project(camera);
+  function projectToScreen(v) {
+    tmpVec.copy(v).project(camera);
     return {
       x: (tmpVec.x * 0.5 + 0.5) * width,
       y: (-tmpVec.y * 0.5 + 0.5) * height,
@@ -703,296 +747,337 @@ export function createMercuryScene(canvas, { width = 1080, height = 1920, seed =
   }
 
   /**
-   * Dramatic Double Sunrise motion curve:
-   *   - Idle glow peeking below the ridge during oval-orbit explanation
-   *   - Climb #1 (↑): clears the jagged ridge high into pitch-black sky
-   *   - Pause: stops dead in the sky
-   *   - Reverse (↓): plunges cleanly back down behind the jagged ridge!
-   *   - Climb #2 (↑): rises higher and blazing with soft lens flare!
+   * Computes exact Double Sunrise vertical path synced to the narration beats:
+   *   climb1 -> stops dead (bounce!) -> slides backward below ridge -> climbs 2nd time!
    */
-  function evalDoubleSunrise(t, b4) {
-    const tOrbitStart = b4.start;
-    const tClimb1 = b4.climbStart;
-    const tPauseStart = b4.pauseStart;
-    const tReverseStart = b4.reverseStart;
-    const tClimb2 = b4.climb2Start;
-    const tPeak2 = b4.peak2;
+  function evaluateDoubleSunrise(t, b4) {
+    const hiddenY = -6.4;
+    const peakY = 1.80;
+    const dipY = -3.35;
 
-    if (t < tClimb1) {
-      const p = clamp01((t - tOrbitStart) / Math.max(tClimb1 - tOrbitStart, 0.5));
-      return { y: lerp(-3.1, -2.0, smoothstep(0, 1, p)), x: -0.25, dirState: "idle", flare: 0.14 + 0.2 * p };
+    let y = hiddenY;
+    let squashX = 1.0;
+    let squashY = 1.0;
+    let dirState = "idle";
+
+    if (t < b4.sunActionStart) {
+      y = hiddenY;
+    } else if (t < b4.climb1Start) {
+      // Gentle warm horizon peek during "Stand in the right spot..."
+      const p = smoothstep(b4.sunActionStart, b4.climb1Start, t);
+      y = lerp(hiddenY, -1.65, p);
+      dirState = "up1";
+    } else if (t < b4.climb1End) {
+      // First big rise: "The Sun climbs up,"
+      const p = easeOutBack(clamp01((t - b4.climb1Start) / (b4.climb1End - b4.climb1Start)), 0.7);
+      y = lerp(-1.65, peakY, p);
+      dirState = "up1";
+    } else if (t < b4.pauseEnd) {
+      // Freezes dead in sky with playful cartoon squash-bounce: "stops dead in the sky,"
+      const p = clamp01((t - b4.climb1End) / Math.max(b4.pauseEnd - b4.climb1End, 0.01));
+      const wobble = Math.sin(p * Math.PI * 5) * Math.exp(-p * 3.8);
+      y = peakY + wobble * 0.14;
+      squashX = 1.0 + wobble * 0.14;
+      squashY = 1.0 - wobble * 0.12;
+      dirState = "pause";
+    } else if (t < b4.reverseEnd) {
+      // Slides backward below horizon: "slides backward,"
+      const p = easeInOutCubic(clamp01((t - b4.pauseEnd) / (b4.reverseEnd - b4.pauseEnd)));
+      y = lerp(peakY, dipY, p);
+      dirState = "down";
+    } else if (t < b4.climb2End) {
+      // Rises proudly a second time: "and rises a second time."
+      const p = easeOutBack(clamp01((t - b4.reverseEnd) / (b4.climb2End - b4.reverseEnd)), 1.25);
+      y = lerp(dipY, peakY + 0.18, p);
+      dirState = "up2";
+    } else {
+      y = peakY + 0.18 + Math.sin((t - b4.climb2End) * 3.0) * 0.08;
+      dirState = "hold";
     }
-    if (t < tPauseStart) {
-      const p = easeOutCubic(clamp01((t - tClimb1) / Math.max(tPauseStart - tClimb1, 0.4)));
-      const y = lerp(-1.85, 2.95, p);
-      const flare = Math.sin(clamp01((y + 1.4) / 2.2) * Math.PI) * 0.72 + 0.22;
-      return { y, x: lerp(-0.25, -0.05, p), dirState: "up1", flare };
-    }
-    if (t < tReverseStart) {
-      const p = clamp01((t - tPauseStart) / Math.max(tReverseStart - tPauseStart, 0.3));
-      const tremor = Math.sin(p * Math.PI * 2) * 0.03;
-      return { y: 2.95 + tremor, x: -0.05, dirState: "pause", flare: 0.38 + 0.14 * Math.sin(p * Math.PI) };
-    }
-    if (t < tClimb2) {
-      const p = easeInOutCubic(clamp01((t - tReverseStart) / Math.max(tClimb2 - tReverseStart, 0.4)));
-      const y = lerp(2.95, -2.2, p);
-      const flare = Math.sin(clamp01((y + 1.4) / 2.2) * Math.PI) * 0.62 + 0.14;
-      return { y, x: lerp(-0.05, 0.12, p), dirState: "down", flare };
-    }
-    if (t < tPeak2) {
-      const p = easeOutCubic(clamp01((t - tClimb2) / Math.max(tPeak2 - tClimb2, 0.5)));
-      const y = lerp(-2.2, 3.65, p);
-      const flare = Math.sin(clamp01((y + 1.4) / 2.8) * Math.PI) * 0.85 + 0.3;
-      return { y, x: lerp(0.12, 0.0, p), dirState: "up2", flare };
-    }
-    return { y: 3.65 + Math.sin((t - tPeak2) * 0.9) * 0.07, x: 0.0, dirState: "hold", flare: 0.52 };
+
+    // Slight gentle sideways arc for extra celestial charm
+    const arcX = Math.sin(smoothstep(b4.climb1Start, b4.climb2End, t) * Math.PI) * 0.45 - 0.15;
+    return { x: arcX, y, squashX, squashY, dirState };
   }
 
   function render(state, beats) {
     const t = state.time;
-    const isHorizon = t >= beats.b4.start && t < beats.b5.start;
 
-    orbitGroup.visible = !isHorizon;
-    horizonGroup.visible = isHorizon;
-    stars.rotation.z = t * 0.004;
-
-    let sunMeta = { dirState: "idle", y: -3 };
-    let cutawayOpen = 0;
-
-    if (isHorizon) {
-      camera.fov = 40;
-      camera.updateProjectionMatrix();
-      camera.position.set(0, -0.25, 6.2);
-      camera.lookAt(0, 1.32, -18);
-
-      sunMeta = evalDoubleSunrise(t, beats.b4);
-      sunGroup.position.set(sunMeta.x, sunMeta.y, -24.0);
-      solarTex.offset.x = (t * 0.022) % 1;
-      solarTex.offset.y = 0;
-      sunMesh.rotation.y = t * 0.09;
-
-      const visLift = smoothstep(-2.8, 2.5, sunMeta.y);
-      sunOuterCorona.scale.setScalar(9.8 + visLift * 2.8 + Math.sin(t * 2.2) * 0.32);
-      sunOuterCorona.material.opacity = 0.45 + visLift * 0.42;
-      sunInnerCorona.scale.setScalar(5.8 + visLift * 1.4);
-      lensFlareStreak.material.opacity = clamp01(sunMeta.flare * 0.72);
-      lensFlareStreak.scale.set(11.5 + visLift * 5.0, 1.15 + visLift * 0.5, 1);
-
-      horizonSunLight.position.set(sunMeta.x * 0.5, Math.max(sunMeta.y, -0.6), -18);
-      horizonSunLight.intensity = 1.2 + visLift * 3.8;
-      horizonRimBack.position.set(sunMeta.x * 0.4, Math.max(sunMeta.y + 0.5, -0.8), -14);
-      horizonRimBack.intensity = 16 + visLift * 46;
-      horizonFill.intensity = 0.30 + visLift * 0.25;
-    } else {
-      camera.fov = 38;
-      camera.updateProjectionMatrix();
-
-      let camDist = 12.2;
-      let lookY = -1.1;
-      let lookX = 0.14;
-      let camTheta = 0;
-      let camPitch = 0.06;
-      let planetRotY = t * 0.11;
-      let hotBias = 0.5;
-      let thermalOpacity = 0.16;
-      let rimIntensity = 0.9;
-      let polePingVis = 0;
-      let polarPatchOpacity = 0;
-      let sunDirX = -1.0;
-      let sunDirZ = 0.25;
-      let orangeHaloOp = 0.36;
-      let cyanHaloOp = 0.38;
-
-      if (t < beats.b2.start) {
-        // BEAT 1: Hook snap zoom-in + crisp gap under top badge pill!
-        const hookSnap = easeOutCubic(clamp01(t / 0.68));
-        camDist = lerp(15.2, 12.25, hookSnap);
-        lookY = lerp(-0.9, -1.02, hookSnap);
-        camPitch = 0.12;
-        planetRotY = 0.4 + t * 0.12;
-        thermalOpacity = t < 1.5 ? lerp(0.55, 0.22, t / 1.5) : 0.20;
-        rimIntensity = 1.1;
-        polePingVis = smoothstep(0.9, 1.8, t);
-        polarPatchOpacity = polePingVis * 0.65;
-        orangeHaloOp = 0.44;
-        cyanHaloOp = 0.46;
-      } else if (t < beats.b3.start) {
-        // BEAT 2: Clean breathing gap between 610°C SWING bar above and thermal bar below
-        const p = clamp01((t - beats.b2.start) / Math.max(beats.b3.start - beats.b2.start, 1));
-        camDist = 13.7;
-        lookY = -0.34;
-
-        if (p < 0.36) {
-          const u = easeInOutCubic(p / 0.36);
-          camTheta = lerp(-0.85, -0.35, u);
-          hotBias = 0.78;
-        } else if (p < 0.72) {
-          const u = easeInOutCubic((p - 0.36) / 0.36);
-          camTheta = lerp(-0.35, 0.85, u);
-          hotBias = lerp(0.78, 0.22, u);
-        } else {
-          const u = easeInOutCubic((p - 0.72) / 0.28);
-          camTheta = lerp(0.85, 0.0, u);
-          hotBias = lerp(0.22, 0.5, u);
-        }
-        camPitch = 0.06;
-        thermalOpacity = 0.30;
-        rimIntensity = 1.15;
-        sunDirX = -1.0;
-        sunDirZ = 0.12;
-        orangeHaloOp = 0.48;
-        cyanHaloOp = 0.50;
-      } else if (t < beats.b4.start) {
-        // BEAT 3: North-pole tilt & zoom with subtle crater ice glints
-        const p = clamp01((t - beats.b3.start) / Math.max(beats.b4.start - beats.b3.start, 1));
-        const tiltIn = easeOutCubic(clamp01(p / 0.26));
-        camDist = lerp(12.8, 10.6, tiltIn);
-        camPitch = lerp(0.12, 0.72, tiltIn);
-        lookY = lerp(-1.05, -0.82, tiltIn);
-        planetRotY = 0.8 + t * 0.09;
-        polePingVis = 0.88;
-        polarPatchOpacity = 0.90;
-        thermalOpacity = 0.10;
-        rimIntensity = 0.88;
-        hotBias = 0.32;
-        orangeHaloOp = 0.26;
-        cyanHaloOp = 0.58;
-      } else if (t < beats.b6.start) {
-        // BEAT 5: 90° rocky wedge swings cleanly OPEN to the right, exposing gleaming 85% iron cannonball core!
-        const localT = t - beats.b5.start;
-        const dur = Math.max(beats.b6.start - beats.b5.start, 1);
-        const snap = easeOutCubic(clamp01(localT / 0.55));
-        camDist = lerp(15.0, 14.3, snap);
-        lookY = -1.04;
-        lookX = 0.52;
-        camTheta = lerp(-0.1, 0.02, smoothstep(0.0, 0.85, localT / dur));
-        camPitch = 0.18;
-
-        planetRotY = 0.0;
-        const openStart = beats.b5.openStart ?? (beats.b5.start + 0.55);
-        cutawayOpen = easeOutCubic(clamp01((t - openStart) / 1.25));
-        thermalOpacity = 0.0;
-        rimIntensity = 0.0;
-        orangeHaloOp = 0.22;
-        cyanHaloOp = 0.24;
-      } else {
-        // BEAT 6: Cutaway closes smoothly -> dramatic half-orange / half-cyan rim-lit silhouette with clear gap below prompt!
-        const localT = t - beats.b6.start;
-        const closeP = easeInOutCubic(clamp01(localT / 0.9));
-        cutawayOpen = 1 - closeP;
-        camDist = lerp(13.6, 13.3, closeP);
-        lookY = lerp(-1.08, -0.32, closeP);
-        lookX = lerp(0.42, 0.14, closeP);
-        camTheta = 0.0;
-        camPitch = lerp(0.18, 0.05, closeP);
-        planetRotY = localT * 0.14;
-        thermalOpacity = lerp(0.0, 0.26, closeP);
-        rimIntensity = lerp(0.0, 1.48, closeP);
-        hotBias = 0.5;
-        orangeHaloOp = 0.52;
-        cyanHaloOp = 0.54;
-      }
-
-      const cx = Math.sin(camTheta) * Math.cos(camPitch) * camDist;
-      const cy = Math.sin(camPitch) * camDist;
-      const cz = Math.cos(camTheta) * Math.cos(camPitch) * camDist;
-      camera.position.set(cx, cy, cz);
-      camera.lookAt(lookX, lookY, 0);
-
-      const sunVec = new THREE.Vector3(sunDirX, 0.18, sunDirZ).normalize();
-      solarLight.position.copy(sunVec).multiplyScalar(10);
-      solarLight.intensity = t >= beats.b6.start ? 2.5 : (t >= beats.b5.start ? 2.8 : 4.0);
-      cryoLight.intensity = t >= beats.b6.start ? 2.9 : (t >= beats.b5.start ? 2.1 : 2.3);
-      orbitAmbient.intensity = t >= beats.b5.start && t < beats.b6.start ? 1.1 : 0.58;
-      topRimLight.intensity = t >= beats.b5.start && t < beats.b6.start ? 2.6 : 1.25;
-      coreKeyLight.intensity = t >= beats.b5.start && t < beats.b6.start ? 36 * cutawayOpen : 0;
-
-      planetPivot.rotation.y = planetRotY;
-      const showCutaway = cutawayOpen > 0.002;
-      wholeSphere.visible = !showCutaway;
-      cutawayGroup.visible = showCutaway;
-      if (showCutaway) {
-        // Swing the front-right rocky slice cleanly OPEN away to the right (+X)
-        // exposing the entire gleaming 85% iron cannonball core and flat +X rock edge!
-        wedgeShell.position.set(cutawayOpen * 1.56, cutawayOpen * 0.12, -cutawayOpen * 0.48);
-        wedgeShell.rotation.y = cutawayOpen * 0.56;
-        wedgeShell.rotation.z = -cutawayOpen * 0.08;
-      }
-
-      rimShell.visible = !showCutaway && rimIntensity > 0.01;
-      rimShell.material.uniforms.uSunDir.value.copy(sunVec);
-      rimShell.material.uniforms.uIntensity.value = rimIntensity;
-      rimShell.material.uniforms.uHotBias.value = hotBias;
-
-      thermalWash.material.uniforms.uSunDir.value.copy(sunVec);
-      thermalWash.material.uniforms.uOpacity.value = thermalOpacity;
-      thermalWash.visible = !showCutaway && thermalOpacity > 0.01;
-
-      heroOrangeHalo.material.opacity = orangeHaloOp;
-      heroCyanHalo.material.opacity = cyanHaloOp;
-
-      poleIceGroup.visible = polePingVis > 0.01 && !showCutaway;
-      if (poleIceGroup.visible) {
-        const pulse = 0.78 + 0.22 * Math.sin(t * 4.5);
-        poleGlowSprite.material.opacity = polePingVis * (0.65 + 0.28 * pulse);
-        poleGlowSprite.scale.set(0.95 * (0.9 + 0.18 * pulse), 0.62 * (0.9 + 0.18 * pulse), 1);
-        poleDot.material.opacity = polePingVis;
-
-        for (let i = 0; i < pingRings.length; i += 1) {
-          const cycle = ((t * 0.85 + i * 0.5) % 1);
-          const sc = 0.65 + easeOutCubic(cycle) * 2.4;
-          pingRings[i].scale.setScalar(sc);
-          pingRings[i].material.opacity = polePingVis * (1 - cycle) * 0.68;
-        }
-      }
-
-      polarPatches.visible = polarPatchOpacity > 0.01 && !showCutaway;
-      polarPatches.children.forEach((m) => {
-        m.material.opacity = polarPatchOpacity * 0.72;
-      });
+    // Gentle deterministic twinkling & floating across starfield
+    for (let i = 0; i < starfield.sparkles.length; i += 1) {
+      const sp = starfield.sparkles[i];
+      const twinkle = 0.55 + 0.45 * Math.sin(t * sp.speed + sp.phase);
+      sp.sprite.scale.setScalar(sp.baseScale * (0.72 + twinkle * 0.55));
+      sp.sprite.material.opacity = 0.45 + twinkle * 0.55;
+      sp.sprite.position.y = sp.driftY + Math.sin(t * 0.8 + sp.phase) * sp.driftAmp;
+    }
+    for (let i = 0; i < starfield.floatRings.length; i += 1) {
+      const fr = starfield.floatRings[i];
+      fr.mesh.position.y = fr.baseY + Math.sin(t * 0.7 + fr.phase) * 0.18;
+      fr.mesh.rotation.x = t * fr.rotSpeed;
+      fr.mesh.rotation.y = t * fr.rotSpeed * 0.7;
     }
 
+    const inB4 = t >= beats.b4.start && t < beats.b5.start;
+    orbitGroup.visible = !inB4;
+    horizonGroup.visible = inB4;
+
+    let cutawayOpen = 0;
+    let sunMeta = { dirState: "idle", y: -3 };
+
+    if (!inB4) {
+      // Camera default position frames Mercury in upper-middle safe zone (y = 240..980px!)
+      // Visible vertical span at z=0 with fov=36 is ~0.6498 * camZ (pxPerUnit = 2954.6 / camZ).
+      let camX = 0;
+      let camY = -1.6;
+      let camZ = 16.0;
+      let lookY = -1.6;
+
+      let pScale = 1.0;
+      let pScaleX = 1.0;
+      let pScaleY = 1.0;
+      let pRotX = 0.08;
+      let pRotY = -0.4;
+      let pRotZ = 0;
+
+      let warmGlowOp = 0.55;
+      let coolGlowOp = 0.55;
+      let rimInt = 0.78;
+      let rimSplit = 0.5;
+      let poleGlowOp = 0.0;
+
+      let solarInt = 2.25;
+      let cryoInt = 1.65;
+      let solarPos = [-7.5, 2.8, 5.2];
+      let cryoPos = [7.5, 1.0, 2.8];
+
+      // ----- BEAT 1: HOOK & HERO -----
+      // Diameter ~590px centered near screen (500, 620)
+      if (t < beats.b2.start) {
+        const pop = easeOutBack(clamp01(t / 0.62), 1.85);
+        pScale = Math.max(0.01, lerp(0.28, 1.0, pop));
+        pRotY = -0.35 + t * 0.42;
+        pRotX = 0.14;
+        const bob = Math.sin(t * 2.2) * 0.09;
+        camX = 0;
+        camZ = 16.2;
+        camY = -1.82 + bob;
+        lookY = -1.82 + bob;
+
+        // Playful cartoon wobble + squash-and-stretch on "glitch"!
+        const gDt = t - beats.b1.glitchTime;
+        if (gDt >= 0 && gDt < 0.58) {
+          const gp = gDt / 0.58;
+          const decay = Math.exp(-gp * 5.2);
+          const osc = Math.sin(gp * Math.PI * 5.5);
+          pRotZ = osc * decay * 0.24;
+          pScaleX = 1.0 + osc * decay * 0.16;
+          pScaleY = 1.0 - osc * decay * 0.13;
+        }
+
+        poleGlowOp = smoothstep(beats.b1.icePop - 0.1, beats.b1.icePop + 0.35, t) * 0.92;
+        warmGlowOp = 0.68;
+        coolGlowOp = 0.68;
+        rimInt = 0.95;
+      }
+
+      // ----- BEAT 2: TEMPERATURE SWING -----
+      // Diameter ~520px shifted slightly right to screen (595, 810) beside left thermometer
+      else if (t < beats.b3.start) {
+        const b2p = clamp01((t - beats.b2.start) / (beats.b3.start - beats.b2.start));
+        const nightMix = easeInOutCubic(smoothstep(beats.b2.nightPanStart - 0.3, beats.b2.nightPop + 0.4, t));
+
+        camZ = 18.2;
+        camY = -0.92;
+        lookY = -0.92;
+        camX = -0.58;
+
+        pRotY = lerp(-0.2, 2.35, nightMix) + Math.sin(b2p * Math.PI * 2) * 0.12;
+        pRotX = 0.12;
+        pScale = 1.0;
+
+        solarInt = lerp(2.85, 0.45, nightMix);
+        cryoInt = lerp(0.85, 2.85, nightMix);
+        warmGlowOp = lerp(0.85, 0.16, nightMix);
+        coolGlowOp = lerp(0.22, 0.88, nightMix);
+        rimSplit = lerp(0.18, 0.84, nightMix);
+        rimInt = 0.95;
+        solarPos = [-8.2, 2.5, 4.8];
+        cryoPos = [7.6, 1.8, 5.2];
+      }
+
+      // ----- BEAT 3: 0.03° TILT & POLAR CRATER ICE -----
+      // Tilt up toward north pole centered near screen (500, 610)
+      else if (t < beats.b4.start) {
+        const enter = easeOutCubic(clamp01((t - beats.b3.start) / 0.95));
+        const zoomOut = smoothstep(beats.b3.craterShow - 0.45, beats.b3.craterShow + 0.15, t);
+        camX = lerp(-0.58, 0, enter);
+        camY = lerp(-0.92, -1.96, enter);
+        lookY = lerp(-0.92, -1.96, enter);
+        camZ = lerp(18.2, 16.0, enter);
+        pRotX = lerp(0.12, 0.62, enter);
+        pRotY = 0.6 + (t - beats.b3.start) * 0.25;
+        pScale = lerp(1.0, 0.72, zoomOut);
+        poleGlowOp = lerp(0.95, 0.25, zoomOut);
+        warmGlowOp = 0.32;
+        coolGlowOp = 0.78;
+        rimInt = 0.85;
+      }
+
+      // ----- BEAT 5: 85% CORE & 400 km SHELL CUTAWAY -----
+      // Main Mercury centered near screen (355, 620) so pulled-out right wedge sits cleanly at x=720..875px!
+      else if (t < beats.b6.start) {
+        const openP = clamp01((t - beats.b5.wedgeOpenStart) / 0.85);
+        cutawayOpen = easeOutBack(openP, 1.25);
+        const settleBob = Math.sin((t - beats.b5.start) * 2.1) * 0.05;
+
+        camZ = 18.2;
+        camX = 0.90;
+        camY = -1.92 + settleBob;
+        lookY = -1.92 + settleBob;
+
+        pScale = lerp(0.90, 1.0, easeOutBack(clamp01((t - beats.b5.start) / 0.45), 1.5));
+        pRotX = 0.14;
+        pRotY = -0.10 + Math.sin((t - beats.b5.start) * 0.5) * 0.04;
+
+        solarInt = 2.0;
+        cryoInt = 1.3;
+        warmGlowOp = 0.42;
+        coolGlowOp = 0.36;
+        rimInt = 0.48;
+      }
+
+      // ----- BEAT 6: OUTRO CTA -----
+      // Diameter ~570px centered at screen (500, 815), cleanly between CTA card and captions!
+      else {
+        const closeP = clamp01((t - beats.b6.wedgeCloseStart) / 0.68);
+        cutawayOpen = Math.max(0, 1 - easeInOutCubic(closeP));
+        const bob = Math.sin((t - beats.b6.start) * 2.4) * 0.1;
+
+        camX = 0;
+        camZ = 16.8;
+        camY = -0.82 + bob;
+        lookY = -0.82 + bob;
+
+        pScale = 0.96 + Math.sin((t - beats.b6.start) * 3.0) * 0.025;
+        pRotX = 0.14;
+        pRotY = -0.18 + (t - beats.b6.start) * 0.55;
+
+        warmGlowOp = 0.72;
+        coolGlowOp = 0.72;
+        rimSplit = 0.5;
+        rimInt = 0.98;
+      }
+
+      // Apply camera & lighting
+      camera.position.set(camX, camY, camZ);
+      camera.lookAt(camX, lookY, 0);
+
+      solarLight.intensity = solarInt;
+      solarLight.position.set(solarPos[0], solarPos[1], solarPos[2]);
+      cryoLight.intensity = cryoInt;
+      cryoLight.position.set(cryoPos[0], cryoPos[1], cryoPos[2]);
+
+      planetPivot.scale.set(pScale * pScaleX, pScale * pScaleY, pScale);
+      planetPivot.rotation.set(pRotX, pRotY, pRotZ);
+
+      // Switch between whole hero sphere and cutaway assembly
+      const showCutaway = cutawayOpen > 0.004;
+      wholeGroup.visible = !showCutaway;
+      cutawayGroup.visible = showCutaway;
+
+      if (showCutaway) {
+        // Slide the 90° rocky shell wedge cleanly RIGHT (+X) & slightly back (-Z) scaled to 0.56
+        // so the giant gleaming 85% iron cannonball core stays 100% unobstructed!
+        const wFactor = Math.max(0, cutawayOpen);
+        wedgeShell.position.set(wFactor * 2.28, wFactor * 0.22, -wFactor * 0.28);
+        wedgeShell.rotation.set(0, -wFactor * 0.22, 0);
+        wedgeShell.scale.setScalar(lerp(1.0, 0.56, clamp01(cutawayOpen)));
+      } else {
+        wedgeShell.position.set(0, 0, 0);
+        wedgeShell.rotation.set(0, 0, 0);
+        wedgeShell.scale.setScalar(1.0);
+      }
+
+      // Update rim shader & glowing background halos
+      rimShell.visible = !showCutaway;
+      rimShell.scale.setScalar(pScale);
+      rimShell.material.uniforms.uIntensity.value = rimInt;
+      rimShell.material.uniforms.uWipeSplit.value = rimSplit;
+
+      heroOrangeHalo.material.opacity = warmGlowOp;
+      heroCyanHalo.material.opacity = coolGlowOp;
+
+      poleIceGroup.visible = poleGlowOp > 0.02;
+      if (poleIceGroup.visible) {
+        const pulse = 0.86 + 0.18 * Math.sin(t * 5.2);
+        poleGlow.material.opacity = poleGlowOp;
+        poleGlow.scale.set(1.35 * pulse, 0.9 * pulse, 1);
+        poleRing.scale.setScalar(0.85 + ((t * 1.2) % 1.0) * 1.1);
+        poleRing.material.opacity = poleGlowOp * (1 - ((t * 1.2) % 1.0));
+        poleIceGroup.position.copy(
+          new THREE.Vector3(0, R + 0.05, 0).applyEuler(planetPivot.rotation).multiplyScalar(pScale),
+        );
+      }
+
+      planetPivot.updateMatrixWorld(true);
+      camera.updateMatrixWorld(true);
+
+      const center = projectToScreen(new THREE.Vector3(0, 0, 0));
+      const northWorld = new THREE.Vector3(0, R, 0).applyEuler(planetPivot.rotation).multiplyScalar(pScale);
+      const southWorld = new THREE.Vector3(0, -R, 0).applyEuler(planetPivot.rotation).multiplyScalar(pScale);
+      const north = projectToScreen(northWorld);
+      const south = projectToScreen(southWorld);
+
+      // Exact +X equator projections on the cutaway cross-section
+      const coreRight = projectToScreen(new THREE.Vector3(CORE_R, 0, 0).applyEuler(planetPivot.rotation).multiplyScalar(pScale));
+      const right = projectToScreen(new THREE.Vector3(R, 0, 0).applyEuler(planetPivot.rotation).multiplyScalar(pScale));
+
+      renderer.render(scene, camera);
+      return {
+        cutawayOpen,
+        sunMeta,
+        proj: { center, north, south, coreRight, right },
+      };
+    }
+
+    // ----- BEAT 4: STEADY LOW-ANGLE DOUBLE SUNRISE HORIZON -----
+    camera.position.set(0, -0.45, 0.8);
+    camera.lookAt(0, 0.15, -18);
+    camera.updateMatrixWorld(true);
+
+    sunMeta = evaluateDoubleSunrise(t, beats.b4);
+    sunGroup.position.set(sunMeta.x, sunMeta.y, -21.0);
+    sunDisc.scale.set(4.55 * sunMeta.squashX, 4.55 * sunMeta.squashY, 1);
+
+    // Adjust warm horizon backlight as the Sun rises above vs hides behind the ridge
+    const sunVis = smoothstep(-3.6, 0.4, sunMeta.y);
+    const ringFade = smoothstep(-5.2, -2.5, sunMeta.y);
+
+    // Subtle pulsing concentric cartoon light rings synced with timeline time
+    for (let i = 0; i < sunRings.length; i += 1) {
+      const sr = sunRings[i];
+      const breathe = 1.0 + 0.055 * Math.sin(t * 3.4 - sr.phase);
+      sr.mesh.scale.set(breathe * sunMeta.squashX, breathe * sunMeta.squashY, 1);
+      sr.mesh.material.opacity = sr.baseOpacity * ringFade * (0.82 + 0.18 * Math.sin(t * 4.2 + sr.phase));
+    }
+
+    horizonSunDir.intensity = lerp(0.55, 2.55, sunVis);
+    sunAura.material.opacity = lerp(0.08, 0.72, sunVis);
+
     renderer.render(scene, camera);
-
-    const centerPx = projectToPx(new THREE.Vector3(0, 0, 0));
-    const northPx = projectToPx(new THREE.Vector3(0, R, 0));
-    const southPx = projectToPx(new THREE.Vector3(0, -R, 0));
-    const leftPx = projectToPx(new THREE.Vector3(-R, 0, 0));
-    const rightPx = projectToPx(new THREE.Vector3(R, 0, 0));
-    const coreLeftPx = projectToPx(new THREE.Vector3(-CORE_R, 0, 0));
-    const coreRightPx = projectToPx(new THREE.Vector3(CORE_R, 0, 0));
-
     return {
-      isHorizon,
+      cutawayOpen: 0,
       sunMeta,
-      cutawayOpen,
       proj: {
-        center: centerPx,
-        north: northPx,
-        south: southPx,
-        left: leftPx,
-        right: rightPx,
-        coreLeft: coreLeftPx,
-        coreRight: coreRightPx,
-        radiusPx: Math.max(Math.abs(southPx.y - northPx.y) * 0.5, 40),
+        center: { x: 500, y: 660 },
+        north: { x: 500, y: 300 },
+        south: { x: 500, y: 1000 },
+        coreRight: { x: 700, y: 660 },
+        right: { x: 750, y: 660 },
       },
     };
   }
 
-  return {
-    render,
-    dispose() {
-      mercuryTex.albedoMap.dispose();
-      mercuryTex.bumpMap.dispose();
-      mercuryTex.roughnessMap.dispose();
-      ironTex.albedoMap.dispose();
-      ironTex.bumpMap.dispose();
-      solarTex.dispose();
-      orangeGlowTex.dispose();
-      whiteSunGlowTex.dispose();
-      cyanGlowTex.dispose();
-      flareStreakTex.dispose();
-      renderer.dispose();
-    },
-  };
+  return { render };
 }
