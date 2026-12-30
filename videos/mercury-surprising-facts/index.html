@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Mercury Is a Cosmic Glitch</title>
+  <link rel="stylesheet" href="shared/safe_zones.css" />
+  <link rel="stylesheet" href="styles/hud.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./assets/vendor/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="main"
+    data-start="0"
+    data-duration="97.46"
+    data-width="1080"
+    data-height="1920"
+    data-fps="30"
+    data-no-timeline="true"
+    data-show-safe-zones="false"
+  >
+    <!-- Full-bleed deterministic Three.js WebGL canvas -->
+    <canvas id="gl-canvas" width="1080" height="1920"></canvas>
+
+    <!-- Soft framing vignette for phone readability -->
+    <div id="vignette-layer" data-layout-ignore></div>
+
+    <!-- Beat 1 Visual Hook (0.0s–1.5s): Sharp diagonal orange / cyan split-screen flash -->
+    <svg id="hook-flash-layer" viewBox="0 0 1080 1920" width="1080" height="1920" data-layout-ignore>
+      <defs>
+        <linearGradient id="flashOrangeGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FF5A1F" stop-opacity="0.72" />
+          <stop offset="100%" stop-color="#FF5A1F" stop-opacity="0.18" />
+        </linearGradient>
+        <linearGradient id="flashCyanGrad" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.72" />
+          <stop offset="100%" stop-color="#22D3EE" stop-opacity="0.18" />
+        </linearGradient>
+      </defs>
+      <polygon points="0,0 660,0 420,1920 0,1920" fill="url(#flashOrangeGrad)" />
+      <polygon points="660,0 1080,0 1080,1920 420,1920" fill="url(#flashCyanGrad)" />
+      <line x1="660" y1="0" x2="420" y2="1920" stroke="#F8FAFC" stroke-width="14" />
+      <line x1="652" y1="0" x2="412" y2="1920" stroke="#FF5A1F" stroke-width="6" opacity="0.9" />
+      <line x1="668" y1="0" x2="428" y2="1920" stroke="#22D3EE" stroke-width="6" opacity="0.9" />
+    </svg>
+
+    <!-- Brief RGB glitch slice overlay timed on "glitch" -->
+    <div id="glitch-slice-layer" data-layout-ignore>
+      <div class="glitch-bar" style="top: 310px; height: 26px;"></div>
+      <div class="glitch-bar" style="top: 520px; height: 14px;"></div>
+      <div class="glitch-bar" style="top: 675px; height: 32px;"></div>
+      <div class="glitch-bar" style="top: 840px; height: 18px;"></div>
+      <div class="glitch-bar" style="top: 1020px; height: 22px;"></div>
+    </div>
+
+    <!-- Pixel-locked full-canvas SVG overlay for 3D axes & cutaway brackets -->
+    <svg id="vector-overlay" viewBox="0 0 1080 1920" width="1080" height="1920" data-layout-ignore>
+      <!-- Beat 3: Thick 0.03° vertical axis line anchored to Mercury center -->
+      <g id="svg-axis-group" opacity="0">
+        <line id="axis-vert-ref" x1="500" y1="260" x2="500" y2="1000" stroke="#94A3B8" stroke-width="5" stroke-dasharray="18 14" opacity="0.72" />
+        <line id="axis-tilt-line" x1="500" y1="240" x2="500" y2="1010" stroke="#22D3EE" stroke-width="10" stroke-linecap="round" />
+        <circle id="axis-pole-ring" cx="500" cy="310" r="24" fill="none" stroke="#A5F3FC" stroke-width="7" />
+        <rect id="axis-badge-bg" x="536" y="254" width="218" height="72" rx="14" fill="#05070B" stroke="#22D3EE" stroke-width="5" />
+        <text id="axis-badge-txt" x="645" y="303" text-anchor="middle" font-family="Inter, sans-serif" font-size="42" font-weight="900" fill="#22D3EE">0.03°</text>
+      </g>
+
+      <!-- Beat 5: Thick pixel-locked dimension brackets for 85% CORE & 400 km SHELL -->
+      <g id="svg-cutaway-brackets" opacity="0">
+        <!-- Core radius bracket -->
+        <line id="brk-core-h" x1="210" y1="620" x2="500" y2="620" stroke="#E2E8F0" stroke-width="8" stroke-linecap="round" />
+        <line id="brk-core-l" x1="210" y1="596" x2="210" y2="644" stroke="#E2E8F0" stroke-width="8" stroke-linecap="round" />
+        <line id="brk-core-r" x1="500" y1="596" x2="500" y2="644" stroke="#E2E8F0" stroke-width="8" stroke-linecap="round" />
+        <rect id="brk-core-pill" x="285" y="534" width="144" height="62" rx="12" fill="#05070B" stroke="#E2E8F0" stroke-width="4" />
+        <text id="brk-core-txt" x="357" y="579" text-anchor="middle" font-family="Inter, sans-serif" font-size="40" font-weight="900" fill="#F8FAFC">85%</text>
+
+        <!-- Rocky shell thickness bracket -->
+        <line id="brk-shell-h" x1="150" y1="620" x2="210" y2="620" stroke="#FF5A1F" stroke-width="10" stroke-linecap="round" />
+        <line id="brk-shell-l" x1="150" y1="590" x2="150" y2="650" stroke="#FF5A1F" stroke-width="8" stroke-linecap="round" />
+        <line id="brk-shell-lead" x1="180" y1="654" x2="180" y2="758" stroke="#FF5A1F" stroke-width="6" stroke-dasharray="10 8" />
+        <rect id="brk-shell-pill" x="78" y="754" width="218" height="64" rx="12" fill="#05070B" stroke="#FF5A1F" stroke-width="5" />
+        <text id="brk-shell-txt" x="187" y="799" text-anchor="middle" font-family="Inter, sans-serif" font-size="38" font-weight="900" fill="#FF5A1F">400 km</text>
+      </g>
+    </svg>
+
+    <!-- Safe-zone HUD layer (x=60..940, y=150..1500) -->
+    <div id="hud-layer" class="svf-safe-canvas">
+
+      <!-- ============ BEAT 1: HOOK & HERO ============ -->
+      <div id="panel-beat1" class="beat-panel">
+        <div class="top-pill-wrap" id="b1-pill-wrap">
+          <div class="top-pill">
+            <span class="pill-dot-orange"></span>
+            <span>MERCURY // PLANET 01</span>
+            <span class="pill-dot-cyan"></span>
+          </div>
+        </div>
+
+        <div id="glitch-text-wrap">
+          <div class="glitch-word">GLITCH</div>
+        </div>
+
+        <!-- Immediate 0.0s–1.5s flash callout -->
+        <div id="b1-flash-cards">
+          <div class="flash-card hot">
+            <div class="flash-value">430°C</div>
+            <div class="flash-sub">SCORCHING DAY</div>
+          </div>
+          <div class="flash-card cold">
+            <div class="flash-value">FROZEN ICE</div>
+            <div class="flash-sub">POLAR SHADOW</div>
+          </div>
+        </div>
+
+        <!-- Resolves after flash -->
+        <div id="b1-hook-label">
+          <div class="b1-tagline">FIRE &amp; ICE // SAME WORLD</div>
+        </div>
+      </div>
+
+      <!-- ============ BEAT 2: TEMPERATURE SWING ============ -->
+      <div id="panel-beat2" class="beat-panel">
+        <div id="b2-stats-stack">
+          <div class="b2-temp-row">
+            <div class="b2-temp-card day" id="b2-day-card">
+              <div class="b2-kicker">DAY SIDE</div>
+              <div class="b2-num">430°C</div>
+            </div>
+            <div class="b2-temp-card night" id="b2-night-card">
+              <div class="b2-kicker">NIGHT SIDE</div>
+              <div class="b2-num">-180°C</div>
+            </div>
+          </div>
+          <div id="b2-swing-bar">
+            <span class="b2-swing-label">610°C SWING</span>
+          </div>
+        </div>
+
+        <!-- Thick mobile-readable SVG thermal bar slamming hot -> freezing -->
+        <div id="b2-thermometer-wrap">
+          <svg viewBox="0 0 832 132" width="100%" height="132">
+            <defs>
+              <linearGradient id="thermalBarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#FF5A1F" />
+                <stop offset="46%" stop-color="#F59E0B" />
+                <stop offset="56%" stop-color="#0E7490" />
+                <stop offset="100%" stop-color="#22D3EE" />
+              </linearGradient>
+            </defs>
+            <rect x="8" y="34" width="816" height="48" rx="24" fill="#0B111E" stroke="#F8FAFC" stroke-width="5" />
+            <rect id="b2-bar-fill" x="14" y="40" width="804" height="36" rx="18" fill="url(#thermalBarGrad)" />
+            <!-- Terminator notch -->
+            <line x1="416" y1="22" x2="416" y2="94" stroke="#F8FAFC" stroke-width="5" opacity="0.65" />
+            <!-- Moving temperature indicator knob -->
+            <g id="b2-bar-marker" transform="translate(80, 0)">
+              <polygon points="0,12 18,32 -18,32" fill="#F8FAFC" />
+              <rect x="-10" y="28" width="20" height="60" rx="10" fill="#F8FAFC" stroke="#05070B" stroke-width="4" />
+            </g>
+            <text x="16" y="122" font-family="JetBrains Mono, monospace" font-size="28" font-weight="700" fill="#FF5A1F">430°C</text>
+            <text x="416" y="122" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="28" font-weight="700" fill="#94A3B8">TERMINATOR</text>
+            <text x="816" y="122" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="28" font-weight="700" fill="#22D3EE">-180°C</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- ============ BEAT 3: 0.03° TILT & POLAR CRATER CROSS-SECTION ============ -->
+      <div id="panel-beat3" class="beat-panel">
+        <div id="b3-top-header">
+          <div class="b3-title-pill" id="b3-pill">NORTH POLE // AXIAL TILT</div>
+        </div>
+
+        <!-- Bold simplified SVG polar crater cross-section -->
+        <div id="b3-crater-svg-wrap">
+          <svg viewBox="0 0 860 660" width="100%" height="100%">
+            <defs>
+              <linearGradient id="sunBeamGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#FACC15" stop-opacity="0.98" />
+                <stop offset="72%" stop-color="#FFB067" stop-opacity="0.88" />
+                <stop offset="100%" stop-color="#FACC15" stop-opacity="0.22" />
+              </linearGradient>
+              <linearGradient id="craterShadowGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#05070B" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="#05070B" stop-opacity="0.98" />
+              </linearGradient>
+              <linearGradient id="icePoolGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#0891B2" />
+                <stop offset="50%" stop-color="#22D3EE" />
+                <stop offset="100%" stop-color="#0891B2" />
+              </linearGradient>
+              <radialGradient id="iceGlowRad" cx="50%" cy="80%" r="48%">
+                <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.58" />
+                <stop offset="100%" stop-color="#22D3EE" stop-opacity="0" />
+              </radialGradient>
+              <clipPath id="craterCardClip">
+                <rect x="18" y="20" width="824" height="620" rx="24" />
+              </clipPath>
+            </defs>
+
+            <!-- Frame card backing -->
+            <rect x="14" y="16" width="832" height="628" rx="28" fill="#05070B" fill-opacity="0.90" stroke="#22D3EE" stroke-width="4" />
+
+            <!-- Sun glow & horizontal skimming yellow sunbeams clipped cleanly inside card -->
+            <g clip-path="url(#craterCardClip)">
+            <circle cx="64" cy="148" r="72" fill="#FF5A1F" opacity="0.28" />
+            <circle cx="64" cy="148" r="40" fill="#FACC15" />
+            <g id="b3-sunbeams">
+              <rect x="92" y="114" width="722" height="18" rx="9" fill="url(#sunBeamGrad)" />
+              <rect x="92" y="156" width="722" height="18" rx="9" fill="url(#sunBeamGrad)" />
+              <rect x="92" y="198" width="722" height="22" rx="11" fill="url(#sunBeamGrad)" />
+              <!-- Arrow heads on right -->
+              <polygon points="814,104 838,123 814,142" fill="#FACC15" opacity="0.88" />
+              <polygon points="814,146 838,165 814,184" fill="#FACC15" opacity="0.88" />
+              <polygon points="814,188 838,209 814,230" fill="#FACC15" opacity="0.88" />
+            </g>
+            </g>
+
+            <!-- Sunbeam label -->
+            <rect x="252" y="40" width="408" height="56" rx="12" fill="#0B111E" stroke="#FACC15" stroke-width="3" />
+            <text x="456" y="78" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="28" font-weight="700" fill="#FACC15">SUNLIGHT SKIMS OVER</text>
+
+            <!-- Deep permanent shadow volume inside crater -->
+            <polygon points="212,248 648,248 566,530 294,530" fill="url(#craterShadowGrad)" />
+            <ellipse cx="430" cy="492" rx="185" ry="92" fill="url(#iceGlowRad)" />
+
+            <!-- Permanent shadow dashed graze line -->
+            <line x1="168" y1="248" x2="700" y2="248" stroke="#F8FAFC" stroke-width="5" stroke-dasharray="16 12" opacity="0.82" />
+
+            <!-- Thick rocky crater walls & rim -->
+            <path d="M 38,274 L 154,254 L 214,242 L 266,386 L 296,522 L 564,522 L 594,386 L 646,242 L 706,254 L 822,274 L 822,620 L 38,620 Z"
+                  fill="#1E293B" stroke="#94A3B8" stroke-width="9" stroke-linejoin="round" />
+
+            <!-- Subtle strata band inside rock -->
+            <path d="M 38,440 L 245,455 L 285,552 L 575,552 L 615,455 L 822,440"
+                  fill="none" stroke="#334155" stroke-width="10" stroke-linecap="round" />
+
+            <!-- Glowing cryo-cyan frozen water ice pool on crater floor -->
+            <g id="b3-ice-pool">
+              <path d="M 294,492 Q 360,470 430,482 Q 500,494 566,478 L 572,534 L 288,534 Z"
+                    fill="url(#icePoolGrad)" stroke="#A5F3FC" stroke-width="6" stroke-linejoin="round" />
+              <!-- Ice crystal gleam bars -->
+              <line x1="336" y1="504" x2="394" y2="504" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round" opacity="0.92" />
+              <line x1="454" y1="500" x2="520" y2="500" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round" opacity="0.85" />
+            </g>
+
+            <!-- Bold labels inside crater diagram -->
+            <text x="430" y="346" text-anchor="middle" font-family="Inter, sans-serif" font-size="38" font-weight="900" fill="#E2E8F0">PERMANENT</text>
+            <text x="430" y="392" text-anchor="middle" font-family="Inter, sans-serif" font-size="42" font-weight="900" fill="#94A3B8">SHADOW</text>
+
+            <rect x="275" y="556" width="310" height="58" rx="12" fill="#05070B" stroke="#22D3EE" stroke-width="4" />
+            <text x="430" y="596" text-anchor="middle" font-family="Inter, sans-serif" font-size="34" font-weight="900" fill="#22D3EE">WATER ICE</text>
+          </svg>
+        </div>
+
+        <div id="b3-callout-box">
+          <div id="b3-callout-main">0.03° TILT</div>
+          <div id="b3-callout-sub">ALMOST STRAIGHT UP</div>
+        </div>
+      </div>
+
+      <!-- ============ BEAT 4: DOUBLE SUNRISE HORIZON ============ -->
+      <div id="panel-beat4" class="beat-panel">
+        <div id="b4-banner">
+          <div class="b4-title">DOUBLE SUNRISE</div>
+          <div class="b4-arrows">
+            <span class="b4-arrow-pill" id="b4-arr-1">↑</span>
+            <span class="b4-arrow-pill" id="b4-arr-2">↓</span>
+            <span class="b4-arrow-pill" id="b4-arr-3">↑</span>
+          </div>
+        </div>
+
+        <!-- Clean minimal oval-orbit badge during oval explanation -->
+        <div id="b4-orbit-card">
+          <svg viewBox="0 0 600 180" width="100%" height="150">
+            <ellipse cx="300" cy="92" rx="230" ry="68" fill="none" stroke="#94A3B8" stroke-width="8" stroke-dasharray="18 14" />
+            <circle cx="195" cy="92" r="34" fill="#FF5A1F" stroke="#FACC15" stroke-width="6" />
+            <circle id="b4-orbit-dot" cx="70" cy="92" r="18" fill="#22D3EE" stroke="#F8FAFC" stroke-width="5" />
+          </svg>
+          <div class="b4-orbit-label">OVAL ORBIT · FASTEST NEAR SUN</div>
+        </div>
+      </div>
+
+      <!-- ============ BEAT 5: 85% CORE & 400 km SHELL ============ -->
+      <div id="panel-beat5" class="beat-panel">
+        <div id="b5-top-badge">
+          <div class="top-pill">
+            <span class="pill-dot-orange"></span>
+            <span>INTERIOR CUTAWAY</span>
+            <span class="pill-dot-cyan"></span>
+          </div>
+        </div>
+
+        <div id="b5-stats-row">
+          <div class="b5-stat-card core" id="b5-core-card">
+            <div class="b5-stat-num">85%</div>
+            <div class="b5-stat-label">IRON CORE</div>
+          </div>
+          <div class="b5-stat-card shell" id="b5-shell-card">
+            <div class="b5-stat-num">400 km</div>
+            <div class="b5-stat-label">ROCKY SHELL</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ BEAT 6: OUTRO CTA ============ -->
+      <div id="panel-beat6" class="beat-panel">
+        <div id="b6-prompt-card">
+          <div class="b6-kicker">COMMENT BELOW:</div>
+          <div class="b6-choices">
+            <div class="b6-choice-btn ice" id="b6-btn-ice">ICE</div>
+            <div class="b6-vs">vs.</div>
+            <div class="b6-choice-btn sunrise" id="b6-btn-sunrise">SUNRISE</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Animated word-by-word captions strictly in y=1280..1440 -->
+    <div id="captions-layer" class="svf-caption-zone" aria-live="polite"></div>
+
+    <!-- Normalized -14 LUFS 48kHz stereo Kokoro TTS voiceover -->
+    <audio id="voiceover" class="clip" src="assets/voiceover.wav" data-start="0" data-volume="1" data-track-index="2"></audio>
+  </div>
+
+  <!-- TRANSCRIPT_PLACEHOLDER -->
+  <script id="transcript-data" type="application/json">{"duration": 97.209, "words": [{"id": "w0", "word": "Mercury", "text": "Mercury", "start": 0.0, "end": 0.38, "confidence": 0.8}, {"id": "w1", "word": "is", "text": "is", "start": 0.38, "end": 0.76, "confidence": 0.991}, {"id": "w2", "word": "a", "text": "a", "start": 0.76, "end": 1.02, "confidence": 0.989}, {"id": "w3", "word": "cosmic", "text": "cosmic", "start": 1.02, "end": 1.46, "confidence": 0.978}, {"id": "w4", "word": "glitch", "text": "glitch", "start": 1.46, "end": 1.84, "confidence": 0.98}, {"id": "w5", "word": "that", "text": "that", "start": 1.84, "end": 2.08, "confidence": 0.988}, {"id": "w6", "word": "shouldn't", "text": "shouldn't", "start": 2.08, "end": 2.34, "confidence": 0.947}, {"id": "w7", "word": "even", "text": "even", "start": 2.34, "end": 2.58, "confidence": 0.974}, {"id": "w8", "word": "make", "text": "make", "start": 2.58, "end": 2.84, "confidence": 0.995}, {"id": "w9", "word": "sense.", "text": "sense.", "start": 2.84, "end": 3.32, "confidence": 0.996}, {"id": "w10", "word": "It", "text": "It", "start": 3.86, "end": 4.02, "confidence": 0.985}, {"id": "w11", "word": "sits", "text": "sits", "start": 4.02, "end": 4.24, "confidence": 0.994}, {"id": "w12", "word": "right", "text": "right", "start": 4.24, "end": 4.56, "confidence": 0.995}, {"id": "w13", "word": "next", "text": "next", "start": 4.56, "end": 4.8, "confidence": 0.999}, {"id": "w14", "word": "to", "text": "to", "start": 4.8, "end": 5.02, "confidence": 0.997}, {"id": "w15", "word": "the", "text": "the", "start": 5.02, "end": 5.14, "confidence": 0.996}, {"id": "w16", "word": "Sun,", "text": "Sun,", "start": 5.14, "end": 5.42, "confidence": 0.645}, {"id": "w17", "word": "yet", "text": "yet", "start": 5.86, "end": 6.06, "confidence": 0.993}, {"id": "w18", "word": "it", "text": "it", "start": 6.06, "end": 6.2, "confidence": 0.969}, {"id": "w19", "word": "has", "text": "has", "start": 6.2, "end": 6.38, "confidence": 0.996}, {"id": "w20", "word": "real", "text": "real", "start": 6.38, "end": 6.86, "confidence": 0.954}, {"id": "w21", "word": "frozen", "text": "frozen", "start": 6.86, "end": 7.44, "confidence": 0.932}, {"id": "w22", "word": "ice", "text": "ice", "start": 7.44, "end": 7.82, "confidence": 0.995}, {"id": "w23", "word": "on", "text": "on", "start": 7.82, "end": 8.1, "confidence": 0.997}, {"id": "w24", "word": "its", "text": "its", "start": 8.1, "end": 8.28, "confidence": 0.966}, {"id": "w25", "word": "surface.", "text": "surface.", "start": 8.28, "end": 8.7, "confidence": 0.999}, {"id": "w26", "word": "Just", "text": "Just", "start": 9.42, "end": 9.68, "confidence": 0.991}, {"id": "w27", "word": "look", "text": "look", "start": 9.68, "end": 9.92, "confidence": 0.997}, {"id": "w28", "word": "at", "text": "at", "start": 9.92, "end": 10.12, "confidence": 0.997}, {"id": "w29", "word": "its", "text": "its", "start": 10.12, "end": 10.28, "confidence": 0.961}, {"id": "w30", "word": "insane", "text": "insane", "start": 10.28, "end": 10.88, "confidence": 0.996}, {"id": "w31", "word": "temperature", "text": "temperature", "start": 10.88, "end": 11.44, "confidence": 0.996}, {"id": "w32", "word": "swing.", "text": "swing.", "start": 11.44, "end": 11.92, "confidence": 0.996}, {"id": "w33", "word": "Because", "text": "Because", "start": 12.52, "end": 12.8, "confidence": 0.993}, {"id": "w34", "word": "it", "text": "it", "start": 12.8, "end": 12.92, "confidence": 0.997}, {"id": "w35", "word": "has", "text": "has", "start": 12.92, "end": 13.1, "confidence": 0.99}, {"id": "w36", "word": "almost", "text": "almost", "start": 13.1, "end": 13.48, "confidence": 0.998}, {"id": "w37", "word": "no", "text": "no", "start": 13.48, "end": 13.84, "confidence": 0.998}, {"id": "w38", "word": "atmosphere", "text": "atmosphere", "start": 13.84, "end": 14.38, "confidence": 0.998}, {"id": "w39", "word": "to", "text": "to", "start": 14.38, "end": 14.66, "confidence": 0.999}, {"id": "w40", "word": "trap", "text": "trap", "start": 14.66, "end": 14.96, "confidence": 0.999}, {"id": "w41", "word": "heat,", "text": "heat,", "start": 14.96, "end": 15.28, "confidence": 0.997}, {"id": "w42", "word": "its", "text": "its", "start": 15.64, "end": 15.88, "confidence": 0.932}, {"id": "w43", "word": "daytime", "text": "daytime", "start": 15.88, "end": 16.32, "confidence": 0.987}, {"id": "w44", "word": "side", "text": "side", "start": 16.32, "end": 16.92, "confidence": 0.989}, {"id": "w45", "word": "roasts", "text": "roasts", "start": 16.92, "end": 17.34, "confidence": 0.993}, {"id": "w46", "word": "at", "text": "at", "start": 17.34, "end": 17.56, "confidence": 0.994}, {"id": "w47", "word": "430", "text": "430", "start": 17.56, "end": 18.5, "confidence": 0.994}, {"id": "w48", "word": "degrees", "text": "degrees", "start": 18.5, "end": 18.92, "confidence": 0.714}, {"id": "w49", "word": "Celsius.", "text": "Celsius.", "start": 18.92, "end": 19.56, "confidence": 0.709}, {"id": "w50", "word": "Step", "text": "Step", "start": 19.98, "end": 20.16, "confidence": 0.989}, {"id": "w51", "word": "into", "text": "into", "start": 20.16, "end": 20.34, "confidence": 0.99}, {"id": "w52", "word": "the", "text": "the", "start": 20.34, "end": 20.5, "confidence": 0.997}, {"id": "w53", "word": "night", "text": "night", "start": 20.5, "end": 20.66, "confidence": 0.965}, {"id": "w54", "word": "side,", "text": "side,", "start": 20.66, "end": 21.12, "confidence": 0.803}, {"id": "w55", "word": "and", "text": "and", "start": 21.12, "end": 21.58, "confidence": 0.455}, {"id": "w56", "word": "it", "text": "it", "start": 21.58, "end": 21.72, "confidence": 0.995}, {"id": "w57", "word": "crashes", "text": "crashes", "start": 21.72, "end": 22.02, "confidence": 0.999}, {"id": "w58", "word": "to", "text": "to", "start": 22.02, "end": 22.36, "confidence": 0.986}, {"id": "w59", "word": "minus", "text": "minus", "start": 22.36, "end": 22.6, "confidence": 0.601}, {"id": "w60", "word": "180", "text": "180", "start": 22.6, "end": 23.56, "confidence": 0.99}, {"id": "w61", "word": "degrees", "text": "degrees", "start": 23.56, "end": 24.0, "confidence": 0.968}, {"id": "w62", "word": "Celsius.", "text": "Celsius.", "start": 24.0, "end": 24.6, "confidence": 0.979}, {"id": "w63", "word": "That's", "text": "That's", "start": 25.14, "end": 25.52, "confidence": 0.982}, {"id": "w64", "word": "a", "text": "a", "start": 25.52, "end": 25.64, "confidence": 0.994}, {"id": "w65", "word": "brutal", "text": "brutal", "start": 25.64, "end": 25.86, "confidence": 0.997}, {"id": "w66", "word": "610-degree", "text": "610-degree", "start": 25.86, "end": 27.24, "confidence": 0.673}, {"id": "w67", "word": "drop", "text": "drop", "start": 27.24, "end": 27.62, "confidence": 0.995}, {"id": "w68", "word": "on", "text": "on", "start": 27.62, "end": 27.86, "confidence": 0.996}, {"id": "w69", "word": "the", "text": "the", "start": 27.86, "end": 27.98, "confidence": 0.996}, {"id": "w70", "word": "exact", "text": "exact", "start": 27.98, "end": 28.36, "confidence": 0.996}, {"id": "w71", "word": "same", "text": "same", "start": 28.36, "end": 28.74, "confidence": 0.998}, {"id": "w72", "word": "planet.", "text": "planet.", "start": 28.74, "end": 29.18, "confidence": 0.999}, {"id": "w73", "word": "So", "text": "So", "start": 29.18, "end": 29.84, "confidence": 0.242}, {"id": "w74", "word": "how", "text": "how", "start": 29.84, "end": 30.06, "confidence": 0.836}, {"id": "w75", "word": "does", "text": "does", "start": 30.06, "end": 30.28, "confidence": 0.996}, {"id": "w76", "word": "a", "text": "a", "start": 30.28, "end": 30.4, "confidence": 0.962}, {"id": "w77", "word": "scorching", "text": "scorching", "start": 30.4, "end": 30.84, "confidence": 0.996}, {"id": "w78", "word": "world", "text": "world", "start": 30.84, "end": 31.12, "confidence": 0.995}, {"id": "w79", "word": "hold", "text": "hold", "start": 31.12, "end": 31.46, "confidence": 0.996}, {"id": "w80", "word": "onto", "text": "onto", "start": 31.46, "end": 31.74, "confidence": 0.911}, {"id": "w81", "word": "ice?", "text": "ice?", "start": 31.74, "end": 32.12, "confidence": 0.986}, {"id": "w82", "word": "Mercury's", "text": "Mercury's", "start": 33.1, "end": 33.3, "confidence": 0.992}, {"id": "w83", "word": "axis", "text": "axis", "start": 33.3, "end": 33.64, "confidence": 0.992}, {"id": "w84", "word": "tilts", "text": "tilts", "start": 33.64, "end": 34.1, "confidence": 0.995}, {"id": "w85", "word": "just", "text": "just", "start": 34.1, "end": 34.36, "confidence": 0.993}, {"id": "w86", "word": "0.03", "text": "0.03", "start": 34.36, "end": 36.02, "confidence": 0.946}, {"id": "w87", "word": "degrees,", "text": "degrees,", "start": 36.02, "end": 36.42, "confidence": 0.838}, {"id": "w88", "word": "so", "text": "so", "start": 36.98, "end": 37.16, "confidence": 0.992}, {"id": "w89", "word": "it", "text": "it", "start": 37.16, "end": 37.3, "confidence": 0.996}, {"id": "w90", "word": "stands", "text": "stands", "start": 37.3, "end": 37.56, "confidence": 0.993}, {"id": "w91", "word": "almost", "text": "almost", "start": 37.56, "end": 37.98, "confidence": 0.996}, {"id": "w92", "word": "straight", "text": "straight", "start": 37.98, "end": 38.36, "confidence": 0.998}, {"id": "w93", "word": "up.", "text": "up.", "start": 38.36, "end": 38.68, "confidence": 0.961}, {"id": "w94", "word": "Deep", "text": "Deep", "start": 39.38, "end": 39.54, "confidence": 0.998}, {"id": "w95", "word": "craters", "text": "craters", "start": 39.54, "end": 39.98, "confidence": 0.995}, {"id": "w96", "word": "at", "text": "at", "start": 39.98, "end": 40.18, "confidence": 0.981}, {"id": "w97", "word": "its", "text": "its", "start": 40.18, "end": 40.36, "confidence": 0.988}, {"id": "w98", "word": "poles", "text": "poles", "start": 40.36, "end": 40.7, "confidence": 0.997}, {"id": "w99", "word": "never", "text": "never", "start": 40.7, "end": 41.12, "confidence": 0.994}, {"id": "w100", "word": "see", "text": "see", "start": 41.12, "end": 41.4, "confidence": 0.998}, {"id": "w101", "word": "a", "text": "a", "start": 41.4, "end": 41.6, "confidence": 0.997}, {"id": "w102", "word": "single", "text": "single", "start": 41.6, "end": 41.88, "confidence": 0.999}, {"id": "w103", "word": "ray", "text": "ray", "start": 41.88, "end": 42.2, "confidence": 0.999}, {"id": "w104", "word": "of", "text": "of", "start": 42.2, "end": 42.44, "confidence": 0.999}, {"id": "w105", "word": "sunlight.", "text": "sunlight.", "start": 42.44, "end": 42.84, "confidence": 0.999}, {"id": "w106", "word": "Inside", "text": "Inside", "start": 43.28, "end": 43.64, "confidence": 0.995}, {"id": "w107", "word": "those", "text": "those", "start": 43.64, "end": 43.94, "confidence": 0.991}, {"id": "w108", "word": "pitch-black", "text": "pitch-black", "start": 43.94, "end": 44.52, "confidence": 0.865}, {"id": "w109", "word": "shadows,", "text": "shadows,", "start": 44.52, "end": 45.08, "confidence": 0.999}, {"id": "w110", "word": "NASA's", "text": "NASA's", "start": 45.52, "end": 45.78, "confidence": 0.996}, {"id": "w111", "word": "MESSENGER", "text": "MESSENGER", "start": 45.78, "end": 46.32, "confidence": 0.679}, {"id": "w112", "word": "spacecraft", "text": "spacecraft", "start": 46.32, "end": 46.9, "confidence": 0.842}, {"id": "w113", "word": "confirmed", "text": "confirmed", "start": 46.9, "end": 47.62, "confidence": 0.986}, {"id": "w114", "word": "real", "text": "real", "start": 47.62, "end": 48.04, "confidence": 0.921}, {"id": "w115", "word": "frozen", "text": "frozen", "start": 48.04, "end": 48.58, "confidence": 0.739}, {"id": "w116", "word": "water", "text": "water", "start": 48.58, "end": 48.88, "confidence": 0.889}, {"id": "w117", "word": "ice.", "text": "ice.", "start": 48.88, "end": 49.34, "confidence": 0.988}, {"id": "w118", "word": "Think", "text": "Think", "start": 50.0, "end": 50.12, "confidence": 0.987}, {"id": "w119", "word": "that's", "text": "that's", "start": 50.12, "end": 50.44, "confidence": 0.986}, {"id": "w120", "word": "wild?", "text": "wild?", "start": 50.44, "end": 50.78, "confidence": 0.983}, {"id": "w121", "word": "Wait", "text": "Wait", "start": 51.48, "end": 51.74, "confidence": 0.994}, {"id": "w122", "word": "until", "text": "until", "start": 51.74, "end": 52.1, "confidence": 0.992}, {"id": "w123", "word": "you", "text": "you", "start": 52.1, "end": 52.3, "confidence": 0.999}, {"id": "w124", "word": "look", "text": "look", "start": 52.3, "end": 52.46, "confidence": 0.998}, {"id": "w125", "word": "up", "text": "up", "start": 52.46, "end": 52.62, "confidence": 0.995}, {"id": "w126", "word": "at", "text": "at", "start": 52.62, "end": 52.78, "confidence": 0.997}, {"id": "w127", "word": "the", "text": "the", "start": 52.78, "end": 52.86, "confidence": 0.997}, {"id": "w128", "word": "sky.", "text": "sky.", "start": 52.86, "end": 53.2, "confidence": 0.999}, {"id": "w129", "word": "Mercury's", "text": "Mercury's", "start": 53.92, "end": 54.46, "confidence": 0.99}, {"id": "w130", "word": "orbit", "text": "orbit", "start": 54.46, "end": 54.72, "confidence": 0.997}, {"id": "w131", "word": "is", "text": "is", "start": 54.72, "end": 54.94, "confidence": 0.998}, {"id": "w132", "word": "stretched", "text": "stretched", "start": 54.94, "end": 55.24, "confidence": 0.996}, {"id": "w133", "word": "into", "text": "into", "start": 55.24, "end": 55.58, "confidence": 0.997}, {"id": "w134", "word": "an", "text": "an", "start": 55.58, "end": 55.8, "confidence": 0.998}, {"id": "w135", "word": "oval,", "text": "oval,", "start": 55.8, "end": 56.12, "confidence": 0.991}, {"id": "w136", "word": "and", "text": "and", "start": 56.12, "end": 56.52, "confidence": 0.402}, {"id": "w137", "word": "it", "text": "it", "start": 56.52, "end": 56.64, "confidence": 0.973}, {"id": "w138", "word": "spins", "text": "spins", "start": 56.64, "end": 57.02, "confidence": 0.998}, {"id": "w139", "word": "super", "text": "super", "start": 57.02, "end": 57.54, "confidence": 0.997}, {"id": "w140", "word": "slowly.", "text": "slowly.", "start": 57.54, "end": 58.1, "confidence": 0.941}, {"id": "w141", "word": "When", "text": "When", "start": 58.1, "end": 58.86, "confidence": 0.281}, {"id": "w142", "word": "it", "text": "it", "start": 58.86, "end": 58.98, "confidence": 0.987}, {"id": "w143", "word": "whips", "text": "whips", "start": 58.98, "end": 59.28, "confidence": 0.991}, {"id": "w144", "word": "closest", "text": "closest", "start": 59.28, "end": 59.72, "confidence": 0.968}, {"id": "w145", "word": "to", "text": "to", "start": 59.72, "end": 59.96, "confidence": 0.997}, {"id": "w146", "word": "the", "text": "the", "start": 59.96, "end": 60.12, "confidence": 0.996}, {"id": "w147", "word": "Sun,", "text": "Sun,", "start": 60.12, "end": 60.42, "confidence": 0.529}, {"id": "w148", "word": "its", "text": "its", "start": 60.84, "end": 60.94, "confidence": 0.935}, {"id": "w149", "word": "orbital", "text": "orbital", "start": 60.94, "end": 61.42, "confidence": 0.985}, {"id": "w150", "word": "speed", "text": "speed", "start": 61.42, "end": 61.94, "confidence": 0.993}, {"id": "w151", "word": "briefly", "text": "briefly", "start": 61.94, "end": 62.44, "confidence": 0.985}, {"id": "w152", "word": "beats", "text": "beats", "start": 62.44, "end": 62.78, "confidence": 0.998}, {"id": "w153", "word": "its", "text": "its", "start": 62.78, "end": 63.02, "confidence": 0.986}, {"id": "w154", "word": "spin.", "text": "spin.", "start": 63.02, "end": 63.4, "confidence": 0.998}, {"id": "w155", "word": "Stand", "text": "Stand", "start": 63.82, "end": 64.04, "confidence": 0.967}, {"id": "w156", "word": "in", "text": "in", "start": 64.04, "end": 64.22, "confidence": 0.995}, {"id": "w157", "word": "the", "text": "the", "start": 64.22, "end": 64.3, "confidence": 0.997}, {"id": "w158", "word": "right", "text": "right", "start": 64.3, "end": 64.48, "confidence": 0.999}, {"id": "w159", "word": "spot,", "text": "spot,", "start": 64.48, "end": 64.92, "confidence": 0.999}, {"id": "w160", "word": "and", "text": "and", "start": 64.92, "end": 65.12, "confidence": 0.782}, {"id": "w161", "word": "you'll", "text": "you'll", "start": 65.12, "end": 65.32, "confidence": 0.961}, {"id": "w162", "word": "watch", "text": "watch", "start": 65.32, "end": 65.52, "confidence": 0.996}, {"id": "w163", "word": "a", "text": "a", "start": 65.52, "end": 65.74, "confidence": 0.994}, {"id": "w164", "word": "double", "text": "double", "start": 65.74, "end": 66.0, "confidence": 0.998}, {"id": "w165", "word": "sunrise.", "text": "sunrise.", "start": 66.0, "end": 66.52, "confidence": 0.836}, {"id": "w166", "word": "The", "text": "The", "start": 67.26, "end": 67.4, "confidence": 0.993}, {"id": "w167", "word": "Sun", "text": "Sun", "start": 67.4, "end": 67.64, "confidence": 0.942}, {"id": "w168", "word": "climbs", "text": "climbs", "start": 67.64, "end": 68.1, "confidence": 0.997}, {"id": "w169", "word": "up,", "text": "up,", "start": 68.1, "end": 68.4, "confidence": 0.999}, {"id": "w170", "word": "stops", "text": "stops", "start": 68.8, "end": 69.04, "confidence": 0.997}, {"id": "w171", "word": "dead", "text": "dead", "start": 69.04, "end": 69.42, "confidence": 0.999}, {"id": "w172", "word": "in", "text": "in", "start": 69.42, "end": 69.58, "confidence": 0.993}, {"id": "w173", "word": "the", "text": "the", "start": 69.58, "end": 69.7, "confidence": 0.999}, {"id": "w174", "word": "sky,", "text": "sky,", "start": 69.7, "end": 70.08, "confidence": 0.999}, {"id": "w175", "word": "slides", "text": "slides", "start": 71.0, "end": 71.04, "confidence": 0.997}, {"id": "w176", "word": "backward,", "text": "backward,", "start": 71.04, "end": 71.56, "confidence": 0.94}, {"id": "w177", "word": "and", "text": "and", "start": 71.56, "end": 71.76, "confidence": 0.753}, {"id": "w178", "word": "rises", "text": "rises", "start": 71.76, "end": 72.2, "confidence": 0.996}, {"id": "w179", "word": "a", "text": "a", "start": 72.2, "end": 72.46, "confidence": 0.996}, {"id": "w180", "word": "second", "text": "second", "start": 72.46, "end": 72.7, "confidence": 0.998}, {"id": "w181", "word": "time.", "text": "time.", "start": 72.7, "end": 73.2, "confidence": 0.999}, {"id": "w182", "word": "And", "text": "And", "start": 73.7, "end": 73.84, "confidence": 0.961}, {"id": "w183", "word": "if", "text": "if", "start": 73.84, "end": 73.96, "confidence": 0.975}, {"id": "w184", "word": "you", "text": "you", "start": 73.96, "end": 74.2, "confidence": 0.999}, {"id": "w185", "word": "slice", "text": "slice", "start": 74.2, "end": 74.48, "confidence": 0.998}, {"id": "w186", "word": "Mercury", "text": "Mercury", "start": 74.48, "end": 74.94, "confidence": 0.869}, {"id": "w187", "word": "open,", "text": "open,", "start": 74.94, "end": 75.44, "confidence": 0.995}, {"id": "w188", "word": "it", "text": "it", "start": 75.72, "end": 75.92, "confidence": 0.998}, {"id": "w189", "word": "gets", "text": "gets", "start": 75.92, "end": 76.14, "confidence": 0.994}, {"id": "w190", "word": "even", "text": "even", "start": 76.14, "end": 76.48, "confidence": 0.996}, {"id": "w191", "word": "stranger.", "text": "stranger.", "start": 76.48, "end": 77.08, "confidence": 0.997}, {"id": "w192", "word": "Beneath", "text": "Beneath", "start": 77.82, "end": 78.1, "confidence": 0.997}, {"id": "w193", "word": "the", "text": "the", "start": 78.1, "end": 78.24, "confidence": 0.997}, {"id": "w194", "word": "surface,", "text": "surface,", "start": 78.24, "end": 78.66, "confidence": 0.999}, {"id": "w195", "word": "it's", "text": "it's", "start": 78.9, "end": 79.08, "confidence": 0.983}, {"id": "w196", "word": "basically", "text": "basically", "start": 79.08, "end": 79.62, "confidence": 0.995}, {"id": "w197", "word": "a", "text": "a", "start": 79.62, "end": 79.86, "confidence": 0.995}, {"id": "w198", "word": "giant", "text": "giant", "start": 79.86, "end": 80.32, "confidence": 0.997}, {"id": "w199", "word": "metal", "text": "metal", "start": 80.32, "end": 80.7, "confidence": 0.991}, {"id": "w200", "word": "cannonball.", "text": "cannonball.", "start": 80.7, "end": 81.36, "confidence": 0.905}, {"id": "w201", "word": "Its", "text": "Its", "start": 81.86, "end": 82.08, "confidence": 0.885}, {"id": "w202", "word": "iron", "text": "iron", "start": 82.08, "end": 82.5, "confidence": 0.965}, {"id": "w203", "word": "core", "text": "core", "start": 82.5, "end": 82.84, "confidence": 0.999}, {"id": "w204", "word": "takes", "text": "takes", "start": 82.84, "end": 83.16, "confidence": 0.994}, {"id": "w205", "word": "up", "text": "up", "start": 83.16, "end": 83.4, "confidence": 0.997}, {"id": "w206", "word": "85", "text": "85", "start": 83.4, "end": 84.06, "confidence": 0.975}, {"id": "w207", "word": "percent", "text": "percent", "start": 84.06, "end": 84.5, "confidence": 0.121}, {"id": "w208", "word": "of", "text": "of", "start": 84.5, "end": 84.7, "confidence": 0.999}, {"id": "w209", "word": "the", "text": "the", "start": 84.7, "end": 84.84, "confidence": 0.996}, {"id": "w210", "word": "planet's", "text": "planet's", "start": 84.84, "end": 85.28, "confidence": 0.986}, {"id": "w211", "word": "radius.", "text": "radius.", "start": 85.28, "end": 85.7, "confidence": 0.999}, {"id": "w212", "word": "The", "text": "The", "start": 85.7, "end": 86.3, "confidence": 0.602}, {"id": "w213", "word": "rocky", "text": "rocky", "start": 86.3, "end": 86.64, "confidence": 0.938}, {"id": "w214", "word": "shell", "text": "shell", "start": 86.64, "end": 86.98, "confidence": 0.991}, {"id": "w215", "word": "around", "text": "around", "start": 86.98, "end": 87.32, "confidence": 0.99}, {"id": "w216", "word": "it", "text": "it", "start": 87.32, "end": 87.52, "confidence": 0.976}, {"id": "w217", "word": "is", "text": "is", "start": 87.52, "end": 87.66, "confidence": 0.996}, {"id": "w218", "word": "just", "text": "just", "start": 87.66, "end": 87.88, "confidence": 0.981}, {"id": "w219", "word": "400", "text": "400", "start": 87.88, "end": 88.64, "confidence": 0.925}, {"id": "w220", "word": "kilometers", "text": "kilometers", "start": 88.64, "end": 89.16, "confidence": 0.502}, {"id": "w221", "word": "thick.", "text": "thick.", "start": 89.16, "end": 89.68, "confidence": 0.998}, {"id": "w222", "word": "So,", "text": "So,", "start": 90.44, "end": 90.5, "confidence": 0.986}, {"id": "w223", "word": "what's", "text": "what's", "start": 90.5, "end": 91.02, "confidence": 0.795}, {"id": "w224", "word": "crazier—ice", "text": "crazier—ice", "start": 91.02, "end": 92.2, "confidence": 0.995}, {"id": "w225", "word": "right", "text": "right", "start": 92.2, "end": 92.46, "confidence": 0.991}, {"id": "w226", "word": "next", "text": "next", "start": 92.46, "end": 92.72, "confidence": 0.999}, {"id": "w227", "word": "to", "text": "to", "start": 92.72, "end": 92.9, "confidence": 0.997}, {"id": "w228", "word": "the", "text": "the", "start": 92.9, "end": 93.02, "confidence": 0.996}, {"id": "w229", "word": "Sun,", "text": "Sun,", "start": 93.02, "end": 93.28, "confidence": 0.696}, {"id": "w230", "word": "or", "text": "or", "start": 93.28, "end": 93.6, "confidence": 0.742}, {"id": "w231", "word": "a", "text": "a", "start": 93.6, "end": 93.78, "confidence": 0.99}, {"id": "w232", "word": "double", "text": "double", "start": 93.78, "end": 94.04, "confidence": 0.992}, {"id": "w233", "word": "sunrise?", "text": "sunrise?", "start": 94.04, "end": 94.58, "confidence": 0.983}, {"id": "w234", "word": "Comment", "text": "Comment", "start": 95.38, "end": 95.58, "confidence": 0.809}, {"id": "w235", "word": "ICE", "text": "ICE", "start": 95.58, "end": 95.98, "confidence": 0.249}, {"id": "w236", "word": "or", "text": "or", "start": 95.98, "end": 96.34, "confidence": 0.986}, {"id": "w237", "word": "SUNRISE!", "text": "SUNRISE!", "start": 96.34, "end": 96.76, "confidence": 0.945}]}</script>
+
+  <script type="module">
+    import { createFrameClock, clamp01, easeOutCubic, easeInOutCubic, lerp } from "./src/clock.js";
+    import { initSafeZoneGuide } from "./src/safe-zones.js";
+    import { createMercuryScene } from "./src/mercury-scene.js";
+    import { createCaptionOverlay, loadEmbeddedTranscript } from "./shared/captions.js";
+
+    const root = document.getElementById("root");
+    const canvas = document.getElementById("gl-canvas");
+    const duration = Number(root.getAttribute("data-duration")) || 97.46;
+    const fps = Number(root.getAttribute("data-fps")) || 30;
+
+    initSafeZoneGuide(root);
+
+    // Exact syllable-locked beat boundaries from assets/transcript.json
+    const BEATS = {
+      b1: { start: 0.00, end: 9.42, flashEnd: 1.50, glitchStart: 1.38, glitchEnd: 1.78 },
+      b2: { start: 9.42, end: 29.18, dayPop: 17.56, nightPop: 22.36, swingPop: 25.86 },
+      b3: { start: 29.18, end: 50.00, tiltPop: 34.36, craterMorph: 39.38, messengerPop: 45.52 },
+      b4: {
+        start: 50.00,
+        end: 73.70,
+        orbitShow: 53.92,
+        orbitHide: 63.65,
+        climbStart: 67.05,
+        pauseStart: 68.55,
+        reverseStart: 69.95,
+        climb2Start: 71.40,
+        peak2: 73.05,
+      },
+      b5: { start: 73.70, end: 90.44, openStart: 74.15, corePop: 83.25, shellPop: 87.75 },
+      b6: { start: 90.44, end: 97.46, icePop: 95.55, sunrisePop: 96.32 },
+    };
+
+    const mercuryScene = createMercuryScene(canvas, {
+      width: Number(root.getAttribute("data-width")) || 1080,
+      height: Number(root.getAttribute("data-height")) || 1920,
+      seed: 2026,
+    });
+
+    const captions = createCaptionOverlay(
+      document.getElementById("captions-layer"),
+      loadEmbeddedTranscript("transcript-data"),
+      { minWords: 2, maxWords: 4, maxChars: 28 },
+    );
+
+    // Cache DOM references once
+    const dom = {
+      hookFlash: document.getElementById("hook-flash-layer"),
+      glitchSlices: document.getElementById("glitch-slice-layer"),
+      glitchBars: Array.from(document.querySelectorAll(".glitch-bar")),
+      glitchTextWrap: document.getElementById("glitch-text-wrap"),
+
+      p1: document.getElementById("panel-beat1"),
+      b1PillWrap: document.getElementById("b1-pill-wrap"),
+      b1FlashCards: document.getElementById("b1-flash-cards"),
+      b1HookLabel: document.getElementById("b1-hook-label"),
+
+      p2: document.getElementById("panel-beat2"),
+      b2DayCard: document.getElementById("b2-day-card"),
+      b2NightCard: document.getElementById("b2-night-card"),
+      b2SwingBar: document.getElementById("b2-swing-bar"),
+      b2BarMarker: document.getElementById("b2-bar-marker"),
+
+      p3: document.getElementById("panel-beat3"),
+      b3Pill: document.getElementById("b3-pill"),
+      b3CraterWrap: document.getElementById("b3-crater-svg-wrap"),
+      b3CalloutBox: document.getElementById("b3-callout-box"),
+      b3CalloutMain: document.getElementById("b3-callout-main"),
+      b3CalloutSub: document.getElementById("b3-callout-sub"),
+      b3Sunbeams: document.getElementById("b3-sunbeams"),
+      b3IcePool: document.getElementById("b3-ice-pool"),
+      svgAxisGroup: document.getElementById("svg-axis-group"),
+      axisVertRef: document.getElementById("axis-vert-ref"),
+      axisTiltLine: document.getElementById("axis-tilt-line"),
+      axisPoleRing: document.getElementById("axis-pole-ring"),
+      axisBadgeBg: document.getElementById("axis-badge-bg"),
+      axisBadgeTxt: document.getElementById("axis-badge-txt"),
+
+      p4: document.getElementById("panel-beat4"),
+      b4Banner: document.getElementById("b4-banner"),
+      b4Arr1: document.getElementById("b4-arr-1"),
+      b4Arr2: document.getElementById("b4-arr-2"),
+      b4Arr3: document.getElementById("b4-arr-3"),
+      b4OrbitCard: document.getElementById("b4-orbit-card"),
+      b4OrbitDot: document.getElementById("b4-orbit-dot"),
+
+      p5: document.getElementById("panel-beat5"),
+      b5CoreCard: document.getElementById("b5-core-card"),
+      b5ShellCard: document.getElementById("b5-shell-card"),
+      svgCutawayBrackets: document.getElementById("svg-cutaway-brackets"),
+      brkCoreH: document.getElementById("brk-core-h"),
+      brkCoreL: document.getElementById("brk-core-l"),
+      brkCoreR: document.getElementById("brk-core-r"),
+      brkCorePill: document.getElementById("brk-core-pill"),
+      brkCoreTxt: document.getElementById("brk-core-txt"),
+      brkShellH: document.getElementById("brk-shell-h"),
+      brkShellL: document.getElementById("brk-shell-l"),
+      brkShellLead: document.getElementById("brk-shell-lead"),
+      brkShellPill: document.getElementById("brk-shell-pill"),
+      brkShellTxt: document.getElementById("brk-shell-txt"),
+
+      p6: document.getElementById("panel-beat6"),
+      b6Card: document.getElementById("b6-prompt-card"),
+      b6Ice: document.getElementById("b6-btn-ice"),
+      b6Sunrise: document.getElementById("b6-btn-sunrise"),
+    };
+
+    function popScale(t, trigger, dur = 0.28) {
+      if (t < trigger) return 0.92;
+      const u = clamp01((t - trigger) / dur);
+      if (u < 0.45) return lerp(0.88, 1.08, easeOutCubic(u / 0.45));
+      return lerp(1.08, 1.0, easeOutCubic((u - 0.45) / 0.55));
+    }
+
+    function setPanel(el, active) {
+      el.style.display = active ? "block" : "none";
+      el.style.opacity = active ? "1" : "0";
+    }
+
+    function updateHud(t, sceneOut) {
+      const inB1 = t < BEATS.b2.start;
+      const inB2 = t >= BEATS.b2.start && t < BEATS.b3.start;
+      const inB3 = t >= BEATS.b3.start && t < BEATS.b4.start;
+      const inB4 = t >= BEATS.b4.start && t < BEATS.b5.start;
+      const inB5 = t >= BEATS.b5.start && t < BEATS.b6.start;
+      const inB6 = t >= BEATS.b6.start;
+
+      setPanel(dom.p1, inB1);
+      setPanel(dom.p2, inB2);
+      setPanel(dom.p3, inB3);
+      setPanel(dom.p4, inB4);
+      setPanel(dom.p5, inB5);
+      setPanel(dom.p6, inB6);
+
+      // ----- BEAT 1 HOOK & FLASH -----
+      if (inB1) {
+        // Sharp diagonal orange/cyan flash across 0.0–1.5s
+        const flashAmt = t < 0.25 ? 0.92 : (t < BEATS.b1.flashEnd ? 0.92 * (1 - easeOutCubic((t - 0.25) / 1.25)) : 0);
+        dom.hookFlash.style.opacity = flashAmt.toFixed(3);
+
+        // Deterministic RGB glitch pulse right on "glitch@1.46s"
+        const gActive = t >= BEATS.b1.glitchStart && t <= BEATS.b1.glitchEnd;
+        if (gActive) {
+          const gp = (t - BEATS.b1.glitchStart) / (BEATS.b1.glitchEnd - BEATS.b1.glitchStart);
+          const pulse = Math.sin(gp * Math.PI);
+          const shift = Math.sin(t * 72) * 28;
+          dom.glitchSlices.style.opacity = String(0.95 * pulse);
+          dom.glitchTextWrap.style.opacity = String(pulse);
+          dom.glitchTextWrap.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0) skewX(${(shift * 0.25).toFixed(1)}deg)`;
+          dom.glitchBars.forEach((b, i) => {
+            const dx = Math.sin(t * 60 + i * 2.1) * 55;
+            b.style.transform = `translate3d(${dx.toFixed(1)}px, 0, 0)`;
+          });
+        } else {
+          dom.glitchSlices.style.opacity = "0";
+          dom.glitchTextWrap.style.opacity = "0";
+        }
+
+        // Immediate oversized 430°C / FROZEN ICE flash resolves to pill badge after 1.5s
+        const showFlashCards = t < 2.2;
+        const flashOp = t < 1.5 ? 1 : clamp01(1 - (t - 1.5) / 0.7);
+        dom.b1FlashCards.style.display = showFlashCards ? "flex" : "none";
+        dom.b1FlashCards.style.opacity = flashOp.toFixed(3);
+        const snapIn = easeOutCubic(clamp01(t / 0.22));
+        dom.b1FlashCards.style.transform = `scale(${lerp(1.06, 1.0, snapIn).toFixed(3)})`;
+
+        const pillIn = easeOutCubic(clamp01((t - 1.15) / 0.45));
+        dom.b1PillWrap.style.opacity = pillIn.toFixed(3);
+        dom.b1PillWrap.style.transform = `translate3d(0, ${((1 - pillIn) * -18).toFixed(1)}px, 0)`;
+
+        const tagIn = easeOutCubic(clamp01((t - 2.3) / 0.5));
+        dom.b1HookLabel.style.display = t >= 2.2 ? "block" : "none";
+        dom.b1HookLabel.style.opacity = tagIn.toFixed(3);
+        dom.b1HookLabel.style.transform = `translate3d(0, ${((1 - tagIn) * 16).toFixed(1)}px, 0)`;
+      } else {
+        dom.hookFlash.style.opacity = "0";
+        dom.glitchSlices.style.opacity = "0";
+      }
+
+      // ----- BEAT 2 TEMPERATURE SWING -----
+      if (inB2) {
+        const enter = easeOutCubic(clamp01((t - BEATS.b2.start) / 0.38));
+        dom.b2DayCard.style.opacity = String(enter);
+        dom.b2DayCard.style.transform = `scale(${popScale(t, BEATS.b2.dayPop).toFixed(3)})`;
+
+        const nightReady = easeOutCubic(clamp01((t - 19.55) / 0.32));
+        dom.b2NightCard.style.opacity = nightReady.toFixed(3);
+        dom.b2NightCard.style.transform = `scale(${popScale(t, BEATS.b2.nightPop).toFixed(3)})`;
+
+        const swingShow = easeOutCubic(clamp01((t - 25.40) / 0.30));
+        dom.b2SwingBar.style.opacity = swingShow.toFixed(3);
+        dom.b2SwingBar.style.transform = `scale(${popScale(t, BEATS.b2.swingPop).toFixed(3)})`;
+
+        // Thick SVG thermal bar marker sweeps from scorching left (72) to freezing right (760)
+        let markerX = 72;
+        if (t >= 19.9 && t < 26.2) {
+          markerX = lerp(72, 760, easeInOutCubic(clamp01((t - 19.9) / 2.8)));
+        } else if (t >= 26.2) {
+          // Slam back subtly to show full range span at 610°C swing
+          const pulse = Math.sin((t - 26.2) * 3.0) * 14;
+          markerX = 760 + pulse * 0.5;
+        }
+        dom.b2BarMarker.setAttribute("transform", `translate(${markerX.toFixed(1)}, 0)`);
+      }
+
+      // ----- BEAT 3: 0.03° TILT & POLAR CRATER CROSS-SECTION -----
+      if (inB3) {
+        const morphP = easeInOutCubic(clamp01((t - BEATS.b3.craterMorph) / 0.65));
+
+        // Phase A: Thick SVG vertical axis line overlaid directly onto 3D Mercury sphere
+        const axisOp = 1 - morphP;
+        dom.svgAxisGroup.setAttribute("opacity", axisOp.toFixed(3));
+        if (axisOp > 0.02) {
+          const cx = sceneOut.proj.center.x;
+          const northY = Math.max(245, sceneOut.proj.north.y - 78);
+          const southY = Math.min(970, sceneOut.proj.south.y + 42);
+          dom.axisVertRef.setAttribute("x1", cx.toFixed(1));
+          dom.axisVertRef.setAttribute("x2", cx.toFixed(1));
+          dom.axisVertRef.setAttribute("y1", northY.toFixed(1));
+          dom.axisVertRef.setAttribute("y2", southY.toFixed(1));
+
+          // Exaggerated subtle micro-offset only enough to read cleanly (actual 0.03° label)
+          const tiltDx = 5;
+          dom.axisTiltLine.setAttribute("x1", (cx + tiltDx).toFixed(1));
+          dom.axisTiltLine.setAttribute("x2", (cx - tiltDx).toFixed(1));
+          dom.axisTiltLine.setAttribute("y1", (northY - 8).toFixed(1));
+          dom.axisTiltLine.setAttribute("y2", southY.toFixed(1));
+
+          dom.axisPoleRing.setAttribute("cx", cx.toFixed(1));
+          dom.axisPoleRing.setAttribute("cy", sceneOut.proj.north.y.toFixed(1));
+
+          const bx = Math.min(690, cx + 38);
+          const by = Math.max(245, sceneOut.proj.north.y - 50);
+          dom.axisBadgeBg.setAttribute("x", bx.toFixed(1));
+          dom.axisBadgeBg.setAttribute("y", by.toFixed(1));
+          dom.axisBadgeTxt.setAttribute("x", (bx + 109).toFixed(1));
+          dom.axisBadgeTxt.setAttribute("y", (by + 49).toFixed(1));
+        }
+
+        // Phase B: Simplified polar crater cross-section diagram
+        dom.b3CraterWrap.style.opacity = morphP.toFixed(3);
+        dom.b3CraterWrap.style.transform = `translate3d(0, ${((1 - morphP) * 28).toFixed(1)}px, 0)`;
+
+        if (morphP > 0.05) {
+          // Subtle horizontal beam glow pulse & cryo ice shimmer strictly from time
+          const beamPulse = 0.86 + 0.14 * Math.sin(t * 4.2);
+          dom.b3Sunbeams.setAttribute("opacity", beamPulse.toFixed(3));
+          const icePulse = 0.88 + 0.12 * Math.sin(t * 3.1 + 1.0);
+          dom.b3IcePool.setAttribute("opacity", icePulse.toFixed(3));
+        }
+
+        // Callout transitions: 0.03° TILT -> WATER ICE CONFIRMED (MESSENGER)
+        if (t < BEATS.b3.messengerPop) {
+          dom.b3Pill.textContent = "NORTH POLE // AXIAL TILT";
+          dom.b3CalloutMain.textContent = "0.03° TILT";
+          dom.b3CalloutMain.style.fontSize = "86px";
+          dom.b3CalloutSub.textContent = "ALMOST STRAIGHT UP";
+          dom.b3CalloutBox.style.transform = `scale(${popScale(t, BEATS.b3.tiltPop).toFixed(3)})`;
+        } else {
+          dom.b3Pill.textContent = "NASA // MESSENGER DISCOVERY";
+          dom.b3CalloutMain.textContent = "WATER ICE CONFIRMED";
+          dom.b3CalloutMain.style.fontSize = "58px";
+          dom.b3CalloutSub.textContent = "(MESSENGER)";
+          dom.b3CalloutBox.style.transform = `scale(${popScale(t, BEATS.b3.messengerPop, 0.34).toFixed(3)})`;
+        }
+      } else {
+        dom.svgAxisGroup.setAttribute("opacity", "0");
+      }
+
+      // ----- BEAT 4: DOUBLE SUNRISE -----
+      if (inB4) {
+        const bEnter = easeOutCubic(clamp01((t - BEATS.b4.start) / 0.38));
+        dom.b4Banner.style.opacity = bEnter.toFixed(3);
+        dom.b4Banner.style.transform = `translate3d(0, ${((1 - bEnter) * -16).toFixed(1)}px, 0)`;
+
+        // Sync ↑  ↓  ↑ pills directly to actual 3D Sun motion state!
+        const ds = sceneOut.sunMeta.dirState;
+        dom.b4Arr1.className = "b4-arrow-pill";
+        dom.b4Arr2.className = "b4-arrow-pill";
+        dom.b4Arr3.className = "b4-arrow-pill";
+        if (ds === "up1" || ds === "pause") {
+          dom.b4Arr1.classList.add("active");
+        } else if (ds === "down") {
+          dom.b4Arr1.classList.add("done");
+          dom.b4Arr2.classList.add("active", "down");
+        } else if (ds === "up2" || ds === "hold") {
+          dom.b4Arr1.classList.add("done");
+          dom.b4Arr2.classList.add("done");
+          dom.b4Arr3.classList.add("active");
+        }
+
+        // Sleek oval orbit inset during "Mercury's orbit is stretched into an oval..."
+        let orbOp = 0;
+        if (t >= BEATS.b4.orbitShow && t <= BEATS.b4.orbitHide) {
+          const inP = clamp01((t - BEATS.b4.orbitShow) / 0.45);
+          const outP = clamp01((BEATS.b4.orbitHide - t) / 0.45);
+          orbOp = Math.min(inP, outP);
+          // Kepler-style non-uniform orbital motion (fastest near Sun on left focus!)
+          const rawA = ((t - BEATS.b4.orbitShow) * 0.85) % (Math.PI * 2);
+          const eccA = rawA + 0.55 * Math.sin(rawA);
+          const ox = 300 - Math.cos(eccA) * 230;
+          const oy = 92 + Math.sin(eccA) * 68;
+          dom.b4OrbitDot.setAttribute("cx", ox.toFixed(1));
+          dom.b4OrbitDot.setAttribute("cy", oy.toFixed(1));
+        }
+        dom.b4OrbitCard.style.opacity = orbOp.toFixed(3);
+      }
+
+      // ----- BEAT 5: 85% CORE & 400 km SHELL -----
+      if (inB5) {
+        const coreIn = easeOutCubic(clamp01((t - BEATS.b5.start) / 0.42));
+        dom.b5CoreCard.style.opacity = String(t >= 80.2 ? 1 : 0.90 * coreIn);
+        dom.b5CoreCard.style.transform = `scale(${popScale(t, BEATS.b5.corePop).toFixed(3)})`;
+
+        dom.b5ShellCard.style.opacity = String(t >= 85.4 ? 1 : 0.85 * coreIn);
+        dom.b5ShellCard.style.transform = `scale(${popScale(t, BEATS.b5.shellPop).toFixed(3)})`;
+
+        // Thick pixel-locked SVG dimension brackets anchored onto the gleaming iron core & +X shell cut edge
+        const brkOp = clamp01((sceneOut.cutawayOpen - 0.35) / 0.45);
+        dom.svgCutawayBrackets.setAttribute("opacity", brkOp.toFixed(3));
+        if (brkOp > 0.02) {
+          const cx = sceneOut.proj.center.x;
+          const coreR = sceneOut.proj.coreRight.x;
+          const outerR = sceneOut.proj.right.x;
+          const cy = sceneOut.proj.center.y;
+
+          // Core radius bracket (center -> +X core edge)
+          dom.brkCoreH.setAttribute("x1", cx.toFixed(1));
+          dom.brkCoreH.setAttribute("x2", coreR.toFixed(1));
+          dom.brkCoreH.setAttribute("y1", cy.toFixed(1));
+          dom.brkCoreH.setAttribute("y2", cy.toFixed(1));
+          dom.brkCoreL.setAttribute("x1", cx.toFixed(1));
+          dom.brkCoreL.setAttribute("x2", cx.toFixed(1));
+          dom.brkCoreL.setAttribute("y1", (cy - 22).toFixed(1));
+          dom.brkCoreL.setAttribute("y2", (cy + 22).toFixed(1));
+          dom.brkCoreR.setAttribute("x1", coreR.toFixed(1));
+          dom.brkCoreR.setAttribute("x2", coreR.toFixed(1));
+          dom.brkCoreR.setAttribute("y1", (cy - 22).toFixed(1));
+          dom.brkCoreR.setAttribute("y2", (cy + 22).toFixed(1));
+
+          const midCoreX = (cx + coreR) * 0.5;
+          dom.brkCorePill.setAttribute("x", (midCoreX - 72).toFixed(1));
+          dom.brkCorePill.setAttribute("y", (cy - 92).toFixed(1));
+          dom.brkCoreTxt.setAttribute("x", midCoreX.toFixed(1));
+          dom.brkCoreTxt.setAttribute("y", (cy - 47).toFixed(1));
+
+          // Shell thickness bracket (core edge -> outer right shell edge)
+          dom.brkShellH.setAttribute("x1", coreR.toFixed(1));
+          dom.brkShellH.setAttribute("x2", outerR.toFixed(1));
+          dom.brkShellH.setAttribute("y1", cy.toFixed(1));
+          dom.brkShellH.setAttribute("y2", cy.toFixed(1));
+          dom.brkShellL.setAttribute("x1", outerR.toFixed(1));
+          dom.brkShellL.setAttribute("x2", outerR.toFixed(1));
+          dom.brkShellL.setAttribute("y1", (cy - 28).toFixed(1));
+          dom.brkShellL.setAttribute("y2", (cy + 28).toFixed(1));
+
+          const midShellX = (coreR + outerR) * 0.5;
+          const pillX = Math.min(700, Math.max(480, midShellX - 109));
+          dom.brkShellLead.setAttribute("x1", midShellX.toFixed(1));
+          dom.brkShellLead.setAttribute("x2", (pillX + 109).toFixed(1));
+          dom.brkShellLead.setAttribute("y1", (cy + 30).toFixed(1));
+          dom.brkShellLead.setAttribute("y2", (cy + 148).toFixed(1));
+          dom.brkShellPill.setAttribute("x", pillX.toFixed(1));
+          dom.brkShellPill.setAttribute("y", (cy + 144).toFixed(1));
+          dom.brkShellTxt.setAttribute("x", (pillX + 109).toFixed(1));
+          dom.brkShellTxt.setAttribute("y", (cy + 190).toFixed(1));
+        }
+      } else {
+        dom.svgCutawayBrackets.setAttribute("opacity", "0");
+      }
+
+      // ----- BEAT 6: OUTRO CTA -----
+      if (inB6) {
+        const enter = easeOutCubic(clamp01((t - BEATS.b6.start) / 0.48));
+        dom.b6Card.style.opacity = enter.toFixed(3);
+        dom.b6Card.style.transform = `translate3d(0, ${((1 - enter) * -22).toFixed(1)}px, 0)`;
+        dom.b6Ice.style.transform = `scale(${popScale(t, BEATS.b6.icePop, 0.3).toFixed(3)})`;
+        dom.b6Sunrise.style.transform = `scale(${popScale(t, BEATS.b6.sunrisePop, 0.3).toFixed(3)})`;
+      }
+    }
+
+    const clock = createFrameClock({
+      duration,
+      fps,
+      onFrame(state) {
+        const sceneOut = mercuryScene.render(state, BEATS);
+        updateHud(state.time, sceneOut);
+        captions.update(state.time);
+      },
+    });
+
+    // Draw frame 0 synchronously so initial capture is never blank.
+    clock.seek(typeof window.__hfThreeTime === "number" ? window.__hfThreeTime : 0);
+  </script>
+</body>
+</html>

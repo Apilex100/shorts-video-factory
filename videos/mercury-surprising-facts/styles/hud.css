@@ -1,0 +1,663 @@
+/* Mercury Is a Cosmic Glitch — High-Contrast Mobile-First Dark Sci-Fi HUD (1080x1920)
+ * Every reading label >= 28px for effortless phone readability (zero text_below_floor warnings).
+ * Strictly respects shared/safe_zones.css: x=[60..940], y=[150..1500], captions y=[1280..1440].
+ */
+:root {
+  --bg: #05070B;
+  --surface: rgba(8, 12, 20, 0.90);
+  --surface-solid: #0B111E;
+  --orange: #FF5A1F;
+  --orange-bright: #FFB067;
+  --cyan: #22D3EE;
+  --cyan-bright: #A5F3FC;
+  --iron: #94A3B8;
+  --iron-bright: #E2E8F0;
+  --sun-yellow: #FACC15;
+  --white: #F8FAFC;
+  --amber: #F59E0B;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--white);
+  font-family: "Inter", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  position: relative;
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+#gl-canvas {
+  position: absolute;
+  inset: 0;
+  width: 1080px;
+  height: 1920px;
+  display: block;
+  z-index: 1;
+}
+
+#hook-flash-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+}
+
+#glitch-slice-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+  mix-blend-mode: screen;
+}
+
+.glitch-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18px;
+  background: linear-gradient(90deg, rgba(255, 90, 31, 0.85), transparent 35%, rgba(34, 211, 238, 0.85));
+}
+
+#vignette-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 78% 66% at 46% 42%, rgba(5, 7, 11, 0) 45%, rgba(5, 7, 11, 0.56) 100%);
+  z-index: 3;
+}
+
+#vector-overlay {
+  position: absolute;
+  inset: 0;
+  width: 1080px;
+  height: 1920px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+#hud-layer {
+  pointer-events: none;
+  z-index: 8;
+}
+
+.beat-panel {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ============ BEAT 1: HOOK & HERO BADGE ============ */
+.top-pill-wrap {
+  position: absolute;
+  top: 24px; /* y = 174px */
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.top-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 30px;
+  border-radius: 999px;
+  background: rgba(5, 7, 11, 0.92);
+  border: 3px solid rgba(34, 211, 238, 0.78);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 29px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--white);
+}
+
+.pill-dot-orange {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 14px var(--orange);
+}
+
+.pill-dot-cyan {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 14px var(--cyan);
+}
+
+#b1-flash-cards {
+  position: absolute;
+  top: 860px; /* y = 1010px */
+  left: 16px;
+  right: 16px;
+  display: flex;
+  gap: 18px;
+  justify-content: center;
+  align-items: stretch;
+}
+
+.flash-card {
+  flex: 1;
+  padding: 20px 16px;
+  border-radius: 18px;
+  background: rgba(5, 7, 11, 0.92);
+  text-align: center;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
+}
+
+.flash-card.hot {
+  border: 4px solid var(--orange);
+  border-top: 12px solid var(--orange);
+}
+
+.flash-card.cold {
+  border: 4px solid var(--cyan);
+  border-top: 12px solid var(--cyan);
+}
+
+.flash-value {
+  font-family: "Inter", sans-serif;
+  font-size: 74px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--white);
+}
+
+.flash-card.hot .flash-value {
+  color: var(--orange);
+}
+
+.flash-card.cold .flash-value {
+  color: var(--cyan);
+  font-size: 56px;
+  line-height: 1.08;
+}
+
+.flash-sub {
+  margin-top: 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--iron-bright);
+  text-transform: uppercase;
+}
+
+#b1-hook-label {
+  position: absolute;
+  top: 885px; /* y = 1035px */
+  left: 20px;
+  right: 20px;
+  text-align: center;
+}
+
+.b1-tagline {
+  display: inline-block;
+  padding: 16px 32px;
+  border-radius: 14px;
+  background: rgba(5, 7, 11, 0.90);
+  border: 3px solid var(--iron);
+  border-left: 10px solid var(--orange);
+  border-right: 10px solid var(--cyan);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--white);
+  text-transform: uppercase;
+}
+
+#glitch-text-wrap {
+  position: absolute;
+  top: 410px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  opacity: 0;
+}
+
+.glitch-word {
+  font-family: "Inter", sans-serif;
+  font-size: 122px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--white);
+  text-shadow: -10px 0 var(--orange), 10px 0 var(--cyan);
+}
+
+/* ============ BEAT 2: TEMPERATURE SWING ============ */
+#b2-stats-stack {
+  position: absolute;
+  top: 18px; /* y = 168px */
+  left: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.b2-temp-row {
+  display: flex;
+  gap: 16px;
+}
+
+.b2-temp-card {
+  flex: 1;
+  padding: 12px 20px 14px;
+  border-radius: 16px;
+  background: rgba(5, 7, 11, 0.94);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+}
+
+.b2-temp-card.day {
+  border: 3px solid rgba(255, 90, 31, 0.9);
+  border-left: 12px solid var(--orange);
+}
+
+.b2-temp-card.night {
+  border: 3px solid rgba(34, 211, 238, 0.9);
+  border-left: 12px solid var(--cyan);
+}
+
+.b2-kicker {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 29px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--iron-bright);
+  text-transform: uppercase;
+}
+
+.b2-num {
+  margin-top: 2px;
+  font-family: "Inter", sans-serif;
+  font-size: 88px;
+  font-weight: 900;
+  line-height: 1.0;
+  letter-spacing: -0.04em;
+}
+
+.b2-temp-card.day .b2-num {
+  color: var(--orange);
+  text-shadow: 0 0 28px rgba(255, 90, 31, 0.45);
+}
+
+.b2-temp-card.night .b2-num {
+  color: var(--cyan);
+  text-shadow: 0 0 28px rgba(34, 211, 238, 0.45);
+}
+
+#b2-swing-bar {
+  padding: 12px 28px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #FF5A1F 0%, #B45309 32%, #0E7490 68%, #22D3EE 100%);
+  border: 3px solid var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.78);
+}
+
+.b2-swing-label {
+  font-family: "Inter", sans-serif;
+  font-size: 56px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--white);
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.75);
+}
+
+#b2-thermometer-wrap {
+  position: absolute;
+  top: 970px; /* y = 1120px */
+  left: 24px;
+  right: 24px;
+}
+
+/* ============ BEAT 3: 0.03° TILT & CRATER CROSS-SECTION ============ */
+#b3-top-header {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.b3-title-pill {
+  padding: 14px 32px;
+  border-radius: 999px;
+  background: rgba(5, 7, 11, 0.92);
+  border: 3px solid var(--cyan);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--cyan-bright);
+  text-transform: uppercase;
+}
+
+#b3-callout-box {
+  position: absolute;
+  top: 845px; /* y = 995px..1175px strictly < 1200px */
+  left: 24px;
+  right: 24px;
+  padding: 20px 26px;
+  border-radius: 18px;
+  background: rgba(5, 7, 11, 0.94);
+  border: 4px solid var(--cyan);
+  border-left: 14px solid var(--cyan);
+  text-align: center;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85);
+}
+
+#b3-callout-main {
+  font-family: "Inter", sans-serif;
+  font-size: 86px;
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--cyan);
+}
+
+#b3-callout-sub {
+  margin-top: 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--white);
+  text-transform: uppercase;
+}
+
+#b3-crater-svg-wrap {
+  position: absolute;
+  top: 130px;
+  left: 10px;
+  right: 10px;
+  height: 670px;
+  opacity: 0;
+}
+
+/* ============ BEAT 4: DOUBLE SUNRISE ============ */
+#b4-banner {
+  position: absolute;
+  top: 26px;
+  left: 20px;
+  right: 20px;
+  padding: 22px 28px;
+  border-radius: 18px;
+  background: rgba(5, 7, 11, 0.92);
+  border: 4px solid var(--orange);
+  border-top: 12px solid var(--orange);
+  text-align: center;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
+}
+
+.b4-title {
+  font-family: "Inter", sans-serif;
+  font-size: 72px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--white);
+  text-transform: uppercase;
+}
+
+.b4-arrows {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+}
+
+.b4-arrow-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 68px;
+  border-radius: 14px;
+  background: rgba(30, 41, 59, 0.72);
+  border: 3px solid rgba(148, 163, 184, 0.45);
+  font-family: "Inter", sans-serif;
+  font-size: 46px;
+  font-weight: 900;
+  color: var(--iron);
+}
+
+.b4-arrow-pill.active {
+  background: var(--orange);
+  border-color: var(--white);
+  color: var(--bg);
+  box-shadow: 0 0 28px rgba(255, 90, 31, 0.85);
+}
+
+.b4-arrow-pill.active.down {
+  background: var(--cyan);
+  box-shadow: 0 0 28px rgba(34, 211, 238, 0.85);
+}
+
+.b4-arrow-pill.done {
+  background: rgba(255, 90, 31, 0.25);
+  border-color: var(--orange);
+  color: var(--orange-bright);
+}
+
+#b4-orbit-card {
+  position: absolute;
+  top: 256px;
+  left: 72px;
+  right: 72px;
+  padding: 16px 24px 18px;
+  border-radius: 18px;
+  background: rgba(5, 7, 11, 0.88);
+  border: 3px solid rgba(255, 176, 103, 0.65);
+  text-align: center;
+  opacity: 0;
+}
+
+.b4-orbit-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 29px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--orange-bright);
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+
+/* ============ BEAT 5: 85% CORE & 400 km SHELL ============ */
+#b5-top-badge {
+  position: absolute;
+  top: 26px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+}
+
+#b5-stats-row {
+  position: absolute;
+  top: 865px; /* y = 1015px..1205px */
+  left: 14px;
+  right: 14px;
+  display: flex;
+  gap: 18px;
+}
+
+.b5-stat-card {
+  flex: 1;
+  padding: 20px 16px 22px;
+  border-radius: 18px;
+  background: rgba(5, 7, 11, 0.94);
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.82);
+}
+
+.b5-stat-card.core {
+  border: 4px solid var(--iron-bright);
+  border-top: 12px solid var(--iron);
+}
+
+.b5-stat-card.shell {
+  border: 4px solid var(--orange);
+  border-top: 12px solid var(--orange);
+}
+
+.b5-stat-num {
+  font-family: "Inter", sans-serif;
+  font-size: 92px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--white);
+}
+
+.b5-stat-card.core .b5-stat-num {
+  color: var(--iron-bright);
+}
+
+.b5-stat-card.shell .b5-stat-num {
+  color: var(--orange);
+  font-size: 76px;
+  line-height: 1.18;
+}
+
+.b5-stat-label {
+  margin-top: 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--white);
+  text-transform: uppercase;
+}
+
+/* ============ BEAT 6: OUTRO CTA ============ */
+#b6-prompt-card {
+  position: absolute;
+  top: 36px; /* y = 186px..425px */
+  left: 20px;
+  right: 20px;
+  padding: 24px 24px 28px;
+  border-radius: 22px;
+  background: rgba(5, 7, 11, 0.94);
+  border: 4px solid var(--white);
+  text-align: center;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.88);
+}
+
+.b6-kicker {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--iron-bright);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.b6-choices {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.b6-choice-btn {
+  flex: 1;
+  padding: 18px 12px;
+  border-radius: 16px;
+  font-family: "Inter", sans-serif;
+  font-size: 56px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.b6-choice-btn.ice {
+  background: rgba(34, 211, 238, 0.18);
+  border: 5px solid var(--cyan);
+  color: var(--cyan-bright);
+  box-shadow: 0 0 28px rgba(34, 211, 238, 0.35);
+}
+
+.b6-choice-btn.sunrise {
+  background: rgba(255, 90, 31, 0.18);
+  border: 5px solid var(--orange);
+  color: #FFD0AE;
+  box-shadow: 0 0 28px rgba(255, 90, 31, 0.35);
+}
+
+.b6-vs {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--iron);
+}
+
+/* ============ SHORTS CAPTIONS (y=1280..1440) ============ */
+.caption-chunk {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 22px;
+  max-width: 860px;
+  padding: 16px 32px;
+  border-radius: 18px;
+  background: rgba(5, 7, 11, 0.90);
+  border: 3px solid rgba(34, 211, 238, 0.38);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+}
+
+.caption-word {
+  display: inline-block;
+  font-family: "Inter", sans-serif;
+  font-size: 48px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--white);
+  transform-origin: center center;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.9);
+}
+
+.caption-word.spoken {
+  color: #CBD5E1;
+}
+
+.caption-word.active {
+  color: var(--amber);
+  text-shadow: 0 0 26px rgba(245, 158, 11, 0.65), 0 4px 16px rgba(0, 0, 0, 0.95);
+}

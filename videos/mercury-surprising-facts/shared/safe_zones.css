@@ -1,0 +1,115 @@
+/* Reels / Shorts 9:16 Safe Zones (1080x1920)
+ * Enforces:
+ *   top    >= 150px (y < 150px)
+ *   bottom >= 420px (y > 1500px)
+ *   right  >= 140px (x > 940px)
+ *   left   >=  60px (x < 60px)
+ * Effective safe canvas: x=[60..940] (880px) × y=[150..1500] (1350px)
+ * Caption band: y=[1280..1440] (160px tall), x=[60..940]
+ */
+
+:root {
+  --svf-safe-top: 150px;
+  --svf-safe-bottom: 420px;
+  --svf-safe-right: 140px;
+  --svf-safe-left: 60px;
+  --svf-caption-top: 1280px;
+  --svf-caption-height: 160px;
+}
+
+.svf-safe-canvas {
+  position: absolute;
+  top: var(--svf-safe-top);
+  right: var(--svf-safe-right);
+  bottom: var(--svf-safe-bottom);
+  left: var(--svf-safe-left);
+}
+
+.svf-caption-zone {
+  position: absolute;
+  top: var(--svf-caption-top);
+  left: var(--svf-safe-left);
+  right: var(--svf-safe-right);
+  height: var(--svf-caption-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Toggleable debug overlay class on #root (or #safe-zone-guide.visible) */
+#safe-zone-guide {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99;
+  display: none;
+}
+
+#safe-zone-guide.visible,
+.debug-safe-zones #safe-zone-guide {
+  display: block;
+}
+
+/* Pure CSS fallback guide when .debug-safe-zones is toggled on #root without guide DOM */
+.debug-safe-zones::after {
+  content: "";
+  position: absolute;
+  top: var(--svf-safe-top);
+  right: var(--svf-safe-right);
+  bottom: var(--svf-safe-bottom);
+  left: var(--svf-safe-left);
+  border: 2px dashed rgba(56, 189, 248, 0.78);
+  box-shadow:
+    0 -150px 0 150px rgba(239, 68, 68, 0.14),
+    0 420px 0 420px rgba(239, 68, 68, 0.14);
+  pointer-events: none;
+  z-index: 98;
+}
+
+.sz-band {
+  position: absolute;
+  background: rgba(239, 68, 68, 0.22);
+  border: 1px dashed rgba(248, 113, 113, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 20px;
+  font-weight: 700;
+  color: #FCA5A5;
+  letter-spacing: 0.08em;
+}
+
+.sz-top { top: 0; left: 0; right: 0; height: var(--svf-safe-top); }
+.sz-bottom { bottom: 0; left: 0; right: 0; height: var(--svf-safe-bottom); }
+.sz-left { top: var(--svf-safe-top); bottom: var(--svf-safe-bottom); left: 0; width: var(--svf-safe-left); writing-mode: vertical-rl; }
+.sz-right { top: var(--svf-safe-top); bottom: var(--svf-safe-bottom); right: 0; width: var(--svf-safe-right); writing-mode: vertical-rl; }
+
+.sz-safe-box {
+  position: absolute;
+  top: var(--svf-safe-top);
+  left: var(--svf-safe-left);
+  right: var(--svf-safe-right);
+  bottom: var(--svf-safe-bottom);
+  border: 2px dashed rgba(56, 189, 248, 0.75);
+}
+
+.sz-caption-band {
+  position: absolute;
+  top: var(--svf-caption-top);
+  left: var(--svf-safe-left);
+  right: var(--svf-safe-right);
+  height: var(--svf-caption-height);
+  border: 2px dashed rgba(245, 158, 11, 0.9);
+  background: rgba(245, 158, 11, 0.08);
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 6px 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 16px;
+  color: #FCD34D;
+}
