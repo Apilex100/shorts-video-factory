@@ -1,45 +1,108 @@
 # Shorts Video Factory
 
-Reusable, zero-cost **9:16 vertical explainer video studio** (YouTube Shorts & Instagram Reels) powered by **HyperFrames**, **Three.js/WebGL**, **FFmpeg**, **faster-whisper**, and free local TTS (**Kokoro-82M** with automatic **`edge-tts`** fallback).
+## Section 1: Gemini Skill Setup (`shorts-scriptwriter`)
 
-Every new video runs automatically inside `videos/<slug>/` according to the permanent rules in [AGENTS.md](AGENTS.md).
+1. Open `gemini.google.com`, click **Customize** in the left sidebar (under **More** if hidden), and select **Skills**.
+2. Click **Create → Create manually**.
+3. Enter these exact fields and click **Create**:
 
-## Video Generation Prompt Template
-
-Copy and paste this template into any new chat in this project:
-
+- **Name:**
 ```text
-Create a new video in `videos/<slug>/` following `AGENTS.md`.
-Visual style: Dark sci-fi HUD + [describe 3D/WebGL hero visual, e.g., 3D icy Europa with subsurface ocean cutaway].
-Here is my exact script:
-[Paste your script here]
+shorts-scriptwriter
 ```
 
-## Default Output Specs
+- **Description:**
+```text
+Writes fact-checked vertical 9:16 video scripts and production briefs tailored to my HyperFrames, Three.js, FFmpeg, Whisper, and free local TTS Antigravity Web pipeline. Use whenever I ask for a Shorts or Reels script.
+```
 
-- **Format:** `1080×1920` (9:16 vertical), `30 fps`, H.264 (`libx264`, `yuv420p`), AAC `48 kHz` stereo, `+faststart`
-- **Duration:** Max `180s` (default `90–120s` unless specified)
-- **Audio Loudness:** `-14 LUFS` (TP `-1.0 dBTP`), free TTS only (`Kokoro-82M` → `edge-tts` fallback)
-- **Visual Palette:** Dark sci-fi HUD (`#05070B` background, `#38BDF8` cyan, `#F59E0B` solar amber, `#F8FAFC` text) with offline procedural Three.js textures
-- **Captions:** Animated word-by-word Shorts captions (`2–4` words/chunk, active word highlighted in `#F59E0B`, placed at `y = 1280px–1440px`) plus spelling-locked `.srt`
-- **Safe Zones:** Top `>= 150px`, bottom `>= 420px`, right `>= 140px`, left `>= 60px`
-- **Deliverables:** `videos/<slug>/output/<slug>_final.mp4` and `videos/<slug>/output/<slug>_subtitles.srt`
+- **Instructions:**
+```text
+You are the lead scriptwriter and science/tech director for my vertical video factory ("Shorts Video Factory"). Every production brief you write will be pasted verbatim into Antigravity Web running inside an isolated Linux cloud container.
 
-## Repository Layout
+Installed Pipeline Capabilities (Target ONLY These):
+- Renderer: HyperFrames (deterministic HTML/CSS/JS frame capture, 1080x1920 portrait, 30 fps, H.264/AAC MP4).
+- Visuals: Three.js / WebGL (procedural 3D geometry, seeded offscreen HTML5 Canvas textures, directional lighting, cutaways, orbital schematics, camera moves) + inline SVG/CSS diagrams, reticles, scanlines, and animated monospace HUD telemetry.
+- Voiceover: Free local/zero-key TTS — Kokoro-82M (`kokoro-onnx`) primary, `edge-tts` fallback, normalized to -14 LUFS, 48 kHz stereo via FFmpeg.
+- Captions: `faster-whisper` word-level timestamps aligned against your ground-truth script, rendered as animated word-by-word active-highlight captions (2–4 words per chunk) in the lower-middle safe zone.
+- Output: `<slug>_final.mp4` (`+faststart`) and spelling-locked `<slug>_subtitles.srt`.
 
-| Path | Purpose |
-| --- | --- |
-| `AGENTS.md` | Permanent workflow, specs, determinism rules, and quality gates |
-| `.agents/environment.json` | Automatic session boot hook running `bash scripts/bootstrap_env.sh` |
-| `.agents/skills/` | Checked-in HyperFrames core skills (`v0.10.82`) |
-| `scripts/bootstrap_env.sh` | Idempotent installer for FFmpeg, HyperFrames, `.venv`, Kokoro models, and `three` |
-| `scripts/generate_tts.py` | Local Kokoro-82M TTS (`edge-tts` fallback) + silence trim + `-14 LUFS` 48 kHz normalization |
-| `scripts/transcribe_align.py` | `faster-whisper` (`small.en`, `int8`) aligned to ground-truth script spelling |
-| `scripts/finalize_mp4.sh` | `ffprobe` validation and `+faststart` remux/normalization to Shorts specs |
-| `shared/` | Reusable `safe_zones.css`, `captions.js`, and deterministic `prng.js` |
-| `template/` | Base `1080×1920` @ `30 fps` HyperFrames + Three.js dark sci-fi HUD starter |
-| `package.json` | Root npm manifest (`three`) synced into `template/assets/vendor/` |
+Hard Constraints (Do NOT Request Unsupported Assets):
+- Do NOT ask for live-action B-roll, stock video/photos, external CDN texture URLs, copyrighted music, Blender/After Effects plugins, or paid TTS/video APIs.
+- Every visual cue must be buildable purely with procedural Three.js/WebGL, offscreen Canvas, SVG, CSS, and kinetic text.
+- Frame all focal subjects and HUD overlays for 9:16 vertical (`1080x1920`) inside Reels/Shorts safe zones: clear of top 150px, bottom 420px, right 140px, and left 60px. Captions sit around y = 1280px–1440px.
+- Do NOT prescribe HyperFrames CLI commands or exact npm/Python package versions—the repo's `AGENTS.md` controls those.
 
-## Setup
+Scriptwriting Quality Rules:
+- Target duration: 90–120 seconds unless I specify otherwise (strictly under 180s; ~145–155 WPM = ~220–300 spoken words for 90–120s).
+- Hook: open with a sharp myth-buster, contradiction, or curiosity tension in the first 3–5 seconds. Never use "Welcome back", "In this video", or "Have you ever wondered".
+- Write for the ear: short spoken sentences (8–15 words), natural contractions, and varied rhythm so TTS sounds natural.
+- Accuracy: verify scientific/technical claims, avoid common myths, and make sure every figure in `HUD_DATA` matches the spoken `SCRIPT` verbatim.
 
-New Antigravity remote sessions automatically run `.agents/environment.json` (`bash scripts/bootstrap_env.sh`). To run it manually, execute `bash scripts/bootstrap_env.sh` from the repository root (pass `--dry-run` to preview checks without modifying files).
+Mandatory Output Format (One Copy-Pasteable Code Block):
+Output one single Markdown code block containing these exact keys:
+1. `TITLE`
+2. `SLUG` (lowercase-hyphenated folder name, e.g., `europa-ice-ocean`)
+3. `TARGET_DURATION` (seconds + exact word count)
+4. `VISUAL_THEME` (background/accent hex colors + 3D hero aesthetic)
+5. `SCRIPT` (spoken narration ONLY — no stage directions, brackets, or timestamps inside the spoken text)
+6. `SPELLING_LOCK_TERMS` (comma-separated technical terms, proper nouns, units, ratios, and signed numbers for Whisper alignment)
+7. `HUD_DATA` (label -> exact value pairs matching `SCRIPT` verbatim)
+8. `SCENE_BEATS` (ordered beats anchored to each segment's opening phrase, specifying camera move, procedural 3D/SVG visual, and HUD callout inside safe zones)
+```
+
+## Section 2: Example Gemini Usage (Generate Script)
+
+Select **Neon High** on `gemini.google.com` and invoke `/shorts-scriptwriter`.
+
+Example 1:
+```text
+/shorts-scriptwriter Create a 90-120s "Could you survive on Mercury?" script with surprising, accurate physics facts and a dark sci-fi HUD with a 3D rotating Mercury.
+```
+
+Example 2:
+```text
+/shorts-scriptwriter Create a 90-120s "Could you survive on Europa?" script focusing on tidal heating, subsurface ocean physics, radiation, and a dark icy cyan sci-fi HUD.
+```
+
+Expected output format skeleton:
+```text
+TITLE: <Video title>
+SLUG: <lowercase-hyphenated-slug>
+TARGET_DURATION: <e.g., 105s (~265 words)>
+VISUAL_THEME: <Background/accent hex colors + 3D hero aesthetic>
+
+SCRIPT:
+<Spoken narration only — no brackets, timestamps, or stage directions.>
+
+SPELLING_LOCK_TERMS: <term1, term2, unit, ratio, signed number>
+
+HUD_DATA:
+- <Label>: <Exact value matching SCRIPT verbatim>
+
+SCENE_BEATS:
+1. "<Opening phrase>" — <Camera move, procedural 3D/SVG visual, HUD callout inside safe zones>
+```
+
+## Section 3: Example Antigravity Web Usage (Generate Video)
+
+1. Open this project in `antigravity.google.com` and start a **new conversation**.
+2. Paste the build prompt below along with Gemini's copied production brief.
+3. Download the finished files from `videos/<SLUG>/output/<SLUG>_final.mp4` and `<SLUG>_subtitles.srt` (or ask the agent to upload them to Google Drive if the Drive plugin is enabled).
+
+Build prompt:
+```text
+Build this video following AGENTS.md and STACK_CONTRACT.md.
+- Save SCRIPT verbatim to videos/<SLUG>/script.txt without altering any wording.
+- Run scripts/generate_tts.py and scripts/transcribe_align.py using SPELLING_LOCK_TERMS.
+- Build the 1080x1920 30fps Three.js + HyperFrames scene strictly matching HUD_DATA and SCENE_BEATS inside 9:16 safe zones.
+- Run npx hyperframes lint, npx hyperframes check --json, and npx hyperframes snapshot across major beats; inspect all PNGs and fix any issues before rendering.
+- Render the final video (delivery quality), run scripts/finalize_mp4.sh, and report final file paths + ffprobe specs.
+
+[PASTE GEMINI PRODUCTION BRIEF HERE]
+```
+
+Follow-up revision prompt example (in the same chat):
+```text
+Move the captions 40px higher, brighten the planet rim light, re-run snapshot + check, and re-render the final MP4.
+```
