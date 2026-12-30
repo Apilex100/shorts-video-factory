@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Shorts Video Factory — Base HUD Template</title>
+  <link rel="stylesheet" href="styles/hud.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./assets/vendor/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="main"
+    data-start="0"
+    data-duration="6"
+    data-width="1080"
+    data-height="1920"
+    data-fps="30"
+    data-no-timeline="true"
+    data-show-safe-zones="false"
+  >
+    <div id="bg-layer"></div>
+    <canvas id="gl-canvas" width="1080" height="1920"></canvas>
+    <div id="hud-grid-overlay"></div>
+
+    <div id="hud-layer">
+      <div class="hud-header">
+        <div class="hud-badge">
+          <span class="hud-badge-dot"></span>
+          <span id="hud-badge-text">SHORTS · FACTORY</span>
+        </div>
+        <div class="hud-telemetry" id="hud-timecode">T+00.00s · F000</div>
+      </div>
+
+      <div class="hud-title-block">
+        <div class="hud-eyebrow" id="hud-eyebrow">EXPLAINER TEMPLATE</div>
+        <h1 class="hud-title" id="hud-title">
+          Deterministic <span class="hud-accent">WebGL</span> HUD
+        </h1>
+      </div>
+
+      <div class="hud-metrics">
+        <div class="hud-metric-card">
+          <div class="hud-metric-label">RESOLUTION</div>
+          <div class="hud-metric-value">1080×1920</div>
+        </div>
+        <div class="hud-metric-card amber">
+          <div class="hud-metric-label">FRAME RATE</div>
+          <div class="hud-metric-value">30 FPS</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="captions-layer" aria-live="polite"></div>
+
+    <!-- Wire voiceover in generated videos:
+    <audio id="voiceover" class="clip" src="assets/voiceover.wav" data-start="0" data-volume="1" data-track-index="2"></audio>
+    -->
+  </div>
+
+  <!-- Replace with aligned data/transcript.json contents for zero-latency deterministic loading -->
+  <script id="transcript-data" type="application/json">
+    {
+      "duration": 6.0,
+      "words": [
+        { "id": "w0", "word": "Deterministic", "start": 0.15, "end": 0.78 },
+        { "id": "w1", "word": "frames", "start": 0.80, "end": 1.18 },
+        { "id": "w2", "word": "rendered", "start": 1.22, "end": 1.62 },
+        { "id": "w3", "word": "locally", "start": 1.66, "end": 2.10 },
+        { "id": "w4", "word": "at", "start": 2.14, "end": 2.30 },
+        { "id": "w5", "word": "zero", "start": 2.34, "end": 2.66 },
+        { "id": "w6", "word": "cost.", "start": 2.70, "end": 3.12 },
+        { "id": "w7", "word": "Crisp", "start": 3.30, "end": 3.65 },
+        { "id": "w8", "word": "WebGL", "start": 3.68, "end": 4.16 },
+        { "id": "w9", "word": "optics,", "start": 4.20, "end": 4.62 },
+        { "id": "w10", "word": "aligned", "start": 4.70, "end": 5.05 },
+        { "id": "w11", "word": "captions,", "start": 5.08, "end": 5.45 },
+        { "id": "w12", "word": "Shorts", "start": 5.48, "end": 5.74 },
+        { "id": "w13", "word": "ready.", "start": 5.76, "end": 5.95 }
+      ]
+    }
+  </script>
+
+  <script type="module">
+    import { createFrameClock, easeOutCubic, clamp01 } from "./src/clock.js";
+    import { initSafeZoneGuide } from "./src/safe-zones.js";
+    import { createHudScene } from "./src/scene.js";
+    import { createCaptionOverlay, loadEmbeddedTranscript } from "./src/captions.js";
+
+    const root = document.getElementById("root");
+    const canvas = document.getElementById("gl-canvas");
+    const timecodeEl = document.getElementById("hud-timecode");
+    const titleBlockEl = document.querySelector(".hud-title-block");
+    const duration = Number(root.getAttribute("data-duration")) || 6;
+    const fps = Number(root.getAttribute("data-fps")) || 30;
+
+    initSafeZoneGuide(root);
+
+    const hudScene = createHudScene(canvas, {
+      width: Number(root.getAttribute("data-width")) || 1080,
+      height: Number(root.getAttribute("data-height")) || 1920,
+      seed: 2026,
+    });
+
+    const captions = createCaptionOverlay(
+      document.getElementById("captions-layer"),
+      loadEmbeddedTranscript("transcript-data"),
+      { minWords: 2, maxWords: 4, maxChars: 28 },
+    );
+
+    const clock = createFrameClock({
+      duration,
+      fps,
+      onFrame(state) {
+        const { time, frame } = state;
+        hudScene.render(state);
+        captions.update(time);
+
+        if (timecodeEl) {
+          const padTime = time.toFixed(2).padStart(5, "0");
+          const padFrame = String(frame).padStart(3, "0");
+          timecodeEl.textContent = `T+${padTime}s · F${padFrame}`;
+        }
+
+        if (titleBlockEl) {
+          const reveal = easeOutCubic(clamp01(time / 0.5));
+          titleBlockEl.style.opacity = String(0.9 + 0.1 * reveal);
+          titleBlockEl.style.transform = `translate3d(0, ${((1 - reveal) * 10).toFixed(2)}px, 0)`;
+        }
+      },
+    });
+
+    // Draw initial frame synchronously so frame 0 is never blank.
+    clock.seek(typeof window.__hfThreeTime === "number" ? window.__hfThreeTime : 0);
+  </script>
+</body>
+</html>

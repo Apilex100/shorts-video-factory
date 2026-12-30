@@ -1,0 +1,28 @@
+# Dependencies & virtual environments
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+template/assets/vendor/
+videos/*/assets/vendor/
+
+# Downloaded ML models & caches
+models/
+.cache/
+.hyperframes/
+
+# Rendered outputs & scratch media (keep template assets, scripts, and configs)
+*.mp4
+*.mov
+*.webm
+*.mkv
+videos/*/output/*.mp4
+videos/*/work/
+videos/*/snapshots/
+.tmp/
+
+# OS & editor files
+.DS_Store
+*.log
+*.part

@@ -1,0 +1,22 @@
+{
+  "duration": 6.0,
+  "model": "small.en",
+  "aligned_to_script": true,
+  "text": "Deterministic frames rendered locally at zero cost. Crisp WebGL optics, aligned captions, ready for Shorts.",
+  "words": [
+    { "id": "w0", "word": "Deterministic", "text": "Deterministic", "start": 0.15, "end": 0.78, "confidence": 0.99 },
+    { "id": "w1", "word": "frames", "text": "frames", "start": 0.80, "end": 1.18, "confidence": 0.99 },
+    { "id": "w2", "word": "rendered", "text": "rendered", "start": 1.22, "end": 1.62, "confidence": 0.99 },
+    { "id": "w3", "word": "locally", "text": "locally", "start": 1.66, "end": 2.10, "confidence": 0.99 },
+    { "id": "w4", "word": "at", "text": "at", "start": 2.14, "end": 2.30, "confidence": 0.99 },
+    { "id": "w5", "word": "zero", "text": "zero", "start": 2.34, "end": 2.66, "confidence": 0.99 },
+    { "id": "w6", "word": "cost.", "text": "cost.", "start": 2.70, "end": 3.12, "confidence": 0.99 },
+    { "id": "w7", "word": "Crisp", "text": "Crisp", "start": 3.30, "end": 3.65, "confidence": 0.99 },
+    { "id": "w8", "word": "WebGL", "text": "WebGL", "start": 3.68, "end": 4.16, "confidence": 0.99 },
+    { "id": "w9", "word": "optics,", "text": "optics,", "start": 4.20, "end": 4.62, "confidence": 0.99 },
+    { "id": "w10", "word": "aligned", "text": "aligned", "start": 4.70, "end": 5.05, "confidence": 0.99 },
+    { "id": "w11", "word": "captions,", "text": "captions,", "start": 5.08, "end": 5.45, "confidence": 0.99 },
+    { "id": "w12", "word": "Shorts", "text": "Shorts", "start": 5.48, "end": 5.74, "confidence": 0.99 },
+    { "id": "w13", "word": "ready.", "text": "ready.", "start": 5.76, "end": 5.95, "confidence": 0.99 }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "shorts-video-factory-template",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reusable 1080x1920 @ 30fps HyperFrames + Three.js dark sci-fi HUD Shorts template",
+  "dependencies": {
+    "three": "^0.188.0"
+  }
+}
