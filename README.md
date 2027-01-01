@@ -93,11 +93,9 @@ SCENE_BEATS:
 1. "<Opening phrase>" — <Camera move, procedural 3D/SVG visual, HUD callout inside safe zones>
 ```
 
-## Section 3: Antigravity Setup (One-Time)
+## Section 3: Antigravity Web Setup (One-Time)
 
-This repo is preconfigured for **Antigravity Remote Agents** (cloud container, no local install required).
-
-### Option A: Antigravity Web (Recommended)
+This repo is preconfigured for **Antigravity Web** (`antigravity.google.com`) using cloud **Remote Agents** — no local install required.
 
 1. **Sign in at `antigravity.google.com`** using a **personal Google Account** (Free, Google AI Plus, Google AI Pro, or Google AI Ultra).
    - GitHub repository attachment and OAuth Marketplace plugins (GitHub, Google Drive) require a personal Google Account (not available on Gemini Team / Google Workspace pay-as-you-go accounts, and Remote Agents aren't supported on Gemini Enterprise).
@@ -112,8 +110,8 @@ This repo is preconfigured for **Antigravity Remote Agents** (cloud container, n
    - **GitHub:** Lets the agent create branches, push commits, and open PRs via `gh` / Git.
    - **Google Drive** *(optional):* Lets the agent upload rendered `.mp4` and `.srt` files straight to Drive for easy download on desktop or phone.
    - Newly added plugins take effect in **new conversations**.
-4. **Automatic environment setup (zero manual commands):**
-   - Each new remote conversation starts in a fresh cloud environment and automatically executes `.agents/environment.json` (`bash scripts/bootstrap_env.sh`).
+4. **Automatic cloud environment setup (zero manual commands):**
+   - Each new remote conversation starts in a fresh cloud container and automatically executes `.agents/environment.json` (`bash scripts/bootstrap_env.sh`).
    - `bootstrap_env.sh` idempotently:
      - Verifies **Node.js `>= 22.19`** and installs **`ffmpeg` / `ffprobe`** if missing.
      - Installs the global **`hyperframes`** CLI and ensures headless Chromium (`npx hyperframes browser ensure`).
@@ -126,25 +124,11 @@ This repo is preconfigured for **Antigravity Remote Agents** (cloud container, n
    - **Permissions:** **Always proceed (Turbo)** (default for Remote Agents) or **Request Review** if you want confirmation prompts before sensitive commands.
    - **Model:** Pick a capable reasoning model (such as **Gemini Neon High** on eligible plans, or your default model) for complex Three.js scenes and visual verification loops.
 
-### Option B: Local Setup (Antigravity App or CLI)
-
-If you prefer running locally instead of in the cloud:
-
-1. Ensure **Node.js `>= 22.19`**, **Python `3.10–3.12`** (or `>= 3.10`), and **`ffmpeg`** are available (on Debian/Ubuntu, `bootstrap_env.sh` installs `ffmpeg` automatically via `apt-get`).
-2. Clone the repo and run the bootstrap script:
-   ```bash
-   git clone https://github.com/Apilex100/shorts-video-factory.git
-   cd shorts-video-factory
-   bash scripts/bootstrap_env.sh --dry-run   # optional preview
-   bash scripts/bootstrap_env.sh
-   ```
-3. Open the folder in the **Antigravity App**, or launch the CLI inside the repo with `agy`. (You can also run `agy --remote-agent` to connect to cloud Remote Agents from your terminal.)
-
 ## Section 4: Example Antigravity Web Usage (Generate Video)
 
 1. Open your **Shorts Video Factory** project (from Section 3) in `antigravity.google.com` and start a **new conversation**.
 2. Paste the build prompt below along with Gemini's copied production brief.
-3. Download the finished files from `videos/<SLUG>/output/<SLUG>_final.mp4` and `<SLUG>_subtitles.srt` (or ask the agent to upload them to Google Drive if the Drive plugin is connected). Note that `*.mp4` binaries are `.gitignore`d, so save or upload them before leaving the conversation.
+3. Download the finished files from `videos/<SLUG>/output/<SLUG>_final.mp4` and `<SLUG>_subtitles.srt` via the right-side **Overview → Files** panel (or ask the agent to upload them to Google Drive if the Drive plugin is connected). Note that `*.mp4` binaries are `.gitignore`d, so save or upload them before leaving the conversation.
 
 Build prompt:
 ```text
