@@ -93,11 +93,58 @@ SCENE_BEATS:
 1. "<Opening phrase>" — <Camera move, procedural 3D/SVG visual, HUD callout inside safe zones>
 ```
 
-## Section 3: Example Antigravity Web Usage (Generate Video)
+## Section 3: Antigravity Setup (One-Time)
 
-1. Open this project in `antigravity.google.com` and start a **new conversation**.
+This repo is preconfigured for **Antigravity Remote Agents** (cloud container, no local install required).
+
+### Option A: Antigravity Web (Recommended)
+
+1. **Sign in at `antigravity.google.com`** using a **personal Google Account** (Free, Google AI Plus, Google AI Pro, or Google AI Ultra).
+   - GitHub repository attachment and OAuth Marketplace plugins (GitHub, Google Drive) require a personal Google Account (not available on Gemini Team / Google Workspace pay-as-you-go accounts, and Remote Agents aren't supported on Gemini Enterprise).
+2. **Create a Remote project and attach this GitHub repo:**
+   - Open the **project selector** above the message box and choose **Create Project** (or click the **new-project** button next to **Projects** in the left sidebar).
+   - Click **+ Add Resource** → select **GitHub**.
+   - Authorize GitHub with OAuth when prompted and grant the **Antigravity for GitHub** app access to `Apilex100/shorts-video-factory` (manage access anytime in [Antigravity for GitHub app settings](https://github.com/apps/antigravity-for-github/installations/new)).
+   - Select `Apilex100/shorts-video-factory`, name the project (e.g., `Shorts Video Factory`), and click **Create**.
+   - *Shortcut:* Open the project selector → **Remote → GitHub Repositories** and pick the repo directly.
+   - *Private repo note:* All private repositories attached to the same Remote project must belong to the same GitHub owner (`Apilex100`).
+3. **Connect recommended Plugins** (left sidebar → **Plugins → Marketplace**):
+   - **GitHub:** Lets the agent create branches, push commits, and open PRs via `gh` / Git.
+   - **Google Drive** *(optional):* Lets the agent upload rendered `.mp4` and `.srt` files straight to Drive for easy download on desktop or phone.
+   - Newly added plugins take effect in **new conversations**.
+4. **Automatic environment setup (zero manual commands):**
+   - Each new remote conversation starts in a fresh cloud environment and automatically executes `.agents/environment.json` (`bash scripts/bootstrap_env.sh`).
+   - `bootstrap_env.sh` idempotently:
+     - Verifies **Node.js `>= 22.19`** and installs **`ffmpeg` / `ffprobe`** if missing.
+     - Installs the global **`hyperframes`** CLI and ensures headless Chromium (`npx hyperframes browser ensure`).
+     - Keeps committed **`.agents/skills/`** intact (syncing if missing).
+     - Creates Python **`.venv`** with `kokoro-onnx`, `soundfile`, `edge-tts`, and `faster-whisper`.
+     - Downloads **Kokoro v1.0** models into `models/kokoro/` (full `kokoro-v1.0.onnx` if free disk `>= 3 GB`, otherwise quantized `fp16` → `int8`, with automatic `edge-tts` fallback if downloads fail).
+     - Installs root npm dependency **`three`** and syncs its ESM bundle to `template/assets/vendor/` for offline rendering.
+   - `AGENTS.md` and `.agents/skills/` (`hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use`, `reverse-any-video`, `style-sampling`) load automatically in every conversation.
+5. **Recommended conversation settings:**
+   - **Permissions:** **Always proceed (Turbo)** (default for Remote Agents) or **Request Review** if you want confirmation prompts before sensitive commands.
+   - **Model:** Pick a capable reasoning model (such as **Gemini Neon High** on eligible plans, or your default model) for complex Three.js scenes and visual verification loops.
+
+### Option B: Local Setup (Antigravity App or CLI)
+
+If you prefer running locally instead of in the cloud:
+
+1. Ensure **Node.js `>= 22.19`**, **Python `3.10–3.12`** (or `>= 3.10`), and **`ffmpeg`** are available (on Debian/Ubuntu, `bootstrap_env.sh` installs `ffmpeg` automatically via `apt-get`).
+2. Clone the repo and run the bootstrap script:
+   ```bash
+   git clone https://github.com/Apilex100/shorts-video-factory.git
+   cd shorts-video-factory
+   bash scripts/bootstrap_env.sh --dry-run   # optional preview
+   bash scripts/bootstrap_env.sh
+   ```
+3. Open the folder in the **Antigravity App**, or launch the CLI inside the repo with `agy`. (You can also run `agy --remote-agent` to connect to cloud Remote Agents from your terminal.)
+
+## Section 4: Example Antigravity Web Usage (Generate Video)
+
+1. Open your **Shorts Video Factory** project (from Section 3) in `antigravity.google.com` and start a **new conversation**.
 2. Paste the build prompt below along with Gemini's copied production brief.
-3. Download the finished files from `videos/<SLUG>/output/<SLUG>_final.mp4` and `<SLUG>_subtitles.srt` (or ask the agent to upload them to Google Drive if the Drive plugin is enabled).
+3. Download the finished files from `videos/<SLUG>/output/<SLUG>_final.mp4` and `<SLUG>_subtitles.srt` (or ask the agent to upload them to Google Drive if the Drive plugin is connected). Note that `*.mp4` binaries are `.gitignore`d, so save or upload them before leaving the conversation.
 
 Build prompt:
 ```text
@@ -115,3 +162,21 @@ Follow-up revision prompt example (in the same chat):
 ```text
 Move the captions 40px higher, brighten the planet rim light, re-run snapshot + check, and re-render the final MP4.
 ```
+
+## Section 5: Studio Quick Reference
+
+- **Default Output:** `1080×1920` (9:16), `30 fps`, H.264 (`libx264`, `yuv420p`), AAC `48 kHz` stereo, `-14 LUFS` (TP `-1.0 dBTP`), `+faststart`, max `180s` (default `90–120s`).
+- **Safe Zones:** Clear of top `>= 150px`, bottom `>= 420px`, right `>= 140px`, left `>= 60px`; captions sit at `y = 1280px–1440px`.
+
+| Path | Purpose |
+| --- | --- |
+| `AGENTS.md` | Permanent studio workflow, specs, determinism rules, and verification gates |
+| `STACK_CONTRACT.md` | Concise supported/unsupported capability mirror for scriptwriters |
+| `.agents/environment.json` | Cloud session boot hook running `bash scripts/bootstrap_env.sh` |
+| `.agents/skills/` | Checked-in HyperFrames core skills auto-loaded in every session |
+| `scripts/bootstrap_env.sh` | Idempotent installer for FFmpeg, HyperFrames, `.venv`, Kokoro models, and `three` |
+| `scripts/generate_tts.py` | Kokoro-82M TTS (`edge-tts` fallback) + silence trim + `-14 LUFS` normalization |
+| `scripts/transcribe_align.py` | `faster-whisper` alignment against `script.txt` and `--terms` |
+| `scripts/finalize_mp4.sh` | `ffprobe` validation, normalization, and `+faststart` remux |
+| `shared/` | Reusable `safe_zones.css`, `captions.js`, and seeded `prng.js` |
+| `template/` | Base `1080×1920` @ `30 fps` HyperFrames + Three.js starter composition |
